@@ -23,6 +23,14 @@ dist-ssr
 *.sln
 *.sw?
 
+# Local secrets (security §3) — commit only the template
+.env*
+!.env.example
+
+# Personal Claude Code overrides
+CLAUDE.local.md
+.claude/settings.local.json
+
 # Personal files
 .envrc
 tasks/

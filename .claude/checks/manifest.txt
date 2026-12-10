@@ -1,0 +1,41 @@
+# tag :: home :: kind :: phrases (case-insensitive, all must appear inside the tagged section)
+type-safety §1 :: .claude/rules/type-safety.md :: full :: strict | `any` | @ts-ignore | @ts-nocheck | as any | as unknown as | tsc -b | documented
+type-safety §2 :: .claude/rules/type-safety.md :: full :: assertNever | default | every variant | open-ended
+type-safety §3 :: .claude/rules/type-safety.md :: full :: types module | re-declar | component-design §3
+architecture-structure §1 :: .claude/rules/architecture-structure.md :: full :: monolith | single-page | flat `src/` | existing folders | approved
+architecture-structure §2 :: .claude/rules/architecture-structure.md :: full :: entry point | index.ts | export * | named exports | contract-compatibility §2
+architecture-structure §3 :: .claude/rules/architecture-structure.md :: full :: 150 | presentation | data-fetching | business logic | pure helpers | flag
+architecture-structure §4 :: .claude/rules/architecture-structure.md :: full :: hooks | service | api/ | raw client | demo
+architecture-structure §5 :: .claude/rules/architecture-structure.md :: full :: shared utility | duplicated | one-off
+component-design §1 :: .claude/rules/component-design.md :: full :: loading | error | empty | build-time
+component-design §2 :: .claude/rules/component-design.md :: full :: error boundary | fallback | retry | React.lazy | chunk | tightly-coupled
+component-design §3 :: .claude/rules/component-design.md :: full :: props type | immediately above | sub-components below
+component-design §4 :: .claude/rules/component-design.md :: full :: variant | JSX | split | single-platform | not active
+performance §1 :: .claude/rules/performance.md :: full :: profil | memoiz | React Compiler | expensive
+performance §2 :: .claude/rules/performance.md :: full :: before/after | measurement | dead
+error-handling §1 :: .claude/rules/error-handling.md :: pointer :: type-safety §2
+error-handling §2 :: .claude/rules/error-handling.md :: full :: root cause | --no-verify | flaky | assertion | broken | reason
+error-handling §3 :: .claude/rules/error-handling.md :: full :: catch | propagat | context | console.error | console.warn | best-effort | security §2
+naming-conventions §1 :: .claude/rules/naming-conventions.md :: full :: PascalCase | camelCase | .test.ts | framework-mandated
+naming-conventions §2 :: .claude/rules/naming-conventions.md :: full :: domain.context.label | locale | external system | not active
+testing-practices §1 :: .claude/rules/testing-practices.md :: full :: observable | role | label | private | pure helper | no test runner
+testing-practices §2 :: .claude/rules/testing-practices.md :: full :: null | undefined | boundary | off-by-one | malformed | failure | branch | re-export
+testing-practices §3 :: .claude/rules/testing-practices.md :: full :: clock | seed | sleep | order | network | end-to-end
+testing-practices §4 :: .claude/rules/testing-practices.md :: full :: fails before | pre-fix | typo
+data-integrity §1 :: .claude/rules/data-integrity.md :: full :: trust boundar | URL | form | storage | third-party SDK | as ApiResponse | handled error | testing-practices §2
+contract-compatibility §1 :: .claude/rules/contract-compatibility.md :: full :: consumers | additive | optional field | @internal | migration plan
+contract-compatibility §2 :: .claude/rules/contract-compatibility.md :: full :: deprecat | version | shim | 0.x | experimental | architecture-structure §2
+data-migrations §1 :: .claude/rules/data-migrations.md :: full :: rollback | backfill | representative | brand-new | not active | localStorage | contract-compatibility
+accessibility §1 :: .claude/rules/accessibility.md :: full :: semantic | label | focus | keyboard | Enter | Space | Escape | color alone | decorative | ARIA | native | component-design §4
+dependency-management §1 :: .claude/rules/dependency-management.md :: full :: existing dependenc | maintenance | license | bundle | duplicat | security-critical
+documentation-maintenance §1 :: .claude/rules/documentation-maintenance.md :: full :: same change | README | environment variable | internal refactor | explicitly
+security §1 :: .claude/rules/security.md :: full :: eval | new Function | dangerouslySetInnerHTML | sanitiz | allowlist | single
+security §2 :: .claude/rules/security.md :: full :: identifier | email | payload | audit log
+security §3 :: .claude/rules/security.md :: full :: VITE_ | server-only | .env | publishable | commit
+security §4 :: .claude/rules/security.md :: full :: secure storage | token | third-party scripts | UI preferences
+engineering-best-practices §1 :: .claude/rules/engineering-best-practices.md :: full :: ask | assumption | architecturally significant
+engineering-best-practices §2 :: .claude/rules/engineering-best-practices.md :: full :: existing style | dead | refactor | .claude/README.md
+engineering-best-practices §3 :: .claude/rules/engineering-best-practices.md :: full :: console.log | named constant | self-explanatory | error-handling §3
+engineering-best-practices §4 :: .claude/rules/engineering-best-practices.md :: full :: src/index.css | hex | token | runtime-computed | documented
+engineering-best-practices §5 :: .claude/rules/engineering-best-practices.md :: full :: confirmation | git status | force-push | reset --hard | branch -D | generated artifacts | disposable | error-handling §2 | security §3
+README meta :: CLAUDE.md :: meta :: example | documented reason | conditional
