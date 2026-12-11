@@ -33,7 +33,7 @@ Source: foundational rules, architecture-structure §1–§5, rewritten as direc
   - Set an explicit line-count ceiling (a common starting point is roughly 150 lines) and split a file along natural seams (presentation, data-fetching, business logic, pure helpers) before it reaches that ceiling.
   - This repo: the ceiling is 150 lines for every source file, CSS included (D2).
 - Avoid: A single file that does layout and data-fetching and business logic and styling. That combination is itself a signal to split, independent of line count.
-- Verify: A line-count check (CI or lint) on changed files reports no file over the project's ceiling. This repo: run `wc -l` on changed files (no lint rule yet, G1). `src/App.css` (184 lines) is known violation V1.
+- Verify: A line-count check (CI or lint) on changed files reports no file over the project's ceiling. This repo: ESLint `max-lines` (150) enforces every TS and TSX file. CSS is checked with `wc -l` on changed files. The template `src/App.css` (V1) was removed in 01-foundation.
 - Exceptions: If a file genuinely cannot be split below the ceiling without harming clarity (e.g. a large generated file, or a single cohesive state machine), flag the architectural tension for discussion rather than silently exceeding the limit or splitting arbitrarily. The exception requires that you flag the tension. You must not silently exceed the ceiling.
 
 ## Data Access Isolated Behind Hooks/Services [architecture-structure §4]
@@ -43,7 +43,7 @@ Source: foundational rules, architecture-structure §1–§5, rewritten as direc
 - Do:
   - Wrap all calls to a given data source in hooks or service functions kept in a dedicated segment (e.g. an `api/` folder).
   - UI components consume those hooks or services, never the raw client.
-  - This repo: data access lives in a slice's `api/` segment (e.g. `src/entities/<x>/api/`).
+  - This repo (D13): data access lives in `src/api/` (client, URL building, errors, QueryClient factory, demo service). Components reach data only through hooks built on it.
 - Avoid: A presentational component importing a database or HTTP client directly and calling it inline.
 - Verify: A grep for the raw client's import or call pattern inside UI-only directories returns nothing.
 - Exceptions: A thin, purely presentational demo or storybook file calling a mock directly for isolated preview purposes is not the same concern this rule targets.
@@ -55,7 +55,7 @@ Source: foundational rules, architecture-structure §1–§5, rewritten as direc
 - Do:
   - Extract repeated formatting or derivation logic into a shared utility function.
   - Import that utility everywhere the value is produced.
-  - This repo: shared formatters live in `src/shared/lib/`.
+  - This repo (D13): shared formatters and derived-value helpers live in `src/lib/` (for example `src/lib/format/`).
 - Avoid: Inlining date, number, or currency formatting (or other repeated derivations) separately in each component that displays the value.
-- Verify: A grep for the underlying formatting primitive (e.g. a locale-aware number formatter) outside the shared utility module returns nothing. This repo: grep for `Intl.` outside `src/shared/lib/`.
+- Verify: A grep for the underlying formatting primitive (e.g. a locale-aware number formatter) outside the shared utility module returns nothing. This repo: grep for `Intl.` outside `src/lib/`.
 - Exceptions: A one-off, genuinely unique formatting need used in exactly one place does not need premature extraction. This rule targets logic that is actually duplicated, not every formatting call.

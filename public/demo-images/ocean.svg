@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ocean waves">
+  <rect width="400" height="300" fill="#0c4a6e"/>
+  <path d="M0 120 Q50 100 100 120 T200 120 T300 120 T400 120 L400 300 L0 300 Z" fill="#0369a1"/>
+  <path d="M0 180 Q50 160 100 180 T200 180 T300 180 T400 180 L400 300 L0 300 Z" fill="#0284c7"/>
+  <path d="M0 240 Q50 220 100 240 T200 240 T300 240 T400 240 L400 300 L0 300 Z" fill="#38bdf8"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Forest">
+  <rect width="400" height="300" fill="#ecfccb"/>
+  <polygon points="80,220 120,90 160,220" fill="#166534"/>
+  <polygon points="150,230 200,60 250,230" fill="#15803d"/>
+  <polygon points="240,220 290,100 340,220" fill="#166534"/>
+  <rect x="0" y="220" width="400" height="80" fill="#365314"/>
+</svg>

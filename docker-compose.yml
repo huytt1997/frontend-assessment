@@ -1,0 +1,17 @@
+# Runs the production image locally (plan 11). Serves on http://localhost:${APP_PORT:-8080}.
+# VITE_* values are baked into the bundle at build time. To change them, set them in
+# the shell or in a Compose .env file (read for interpolation only; .env* is excluded
+# from the build context), then rebuild with `docker compose up -d --build`.
+# There is no runtime injection.
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/mock-api}
+        VITE_API_TIMEOUT_MS: ${VITE_API_TIMEOUT_MS:-10000}
+        VITE_APP_NAME: '${VITE_APP_NAME:-React Starter Kit}'
+    image: frontend-starter-kit:local
+    ports:
+      - '${APP_PORT:-8080}:80'
+    restart: unless-stopped

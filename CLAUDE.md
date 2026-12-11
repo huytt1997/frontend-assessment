@@ -1,17 +1,25 @@
 # frontend-assessment
 
-- Stack: Vite 8, React 19 and TypeScript 6, a single-page web app. No backend and no persistent store.
+- Stack: Vite 8, React 19, TypeScript 6 (strict), Tailwind v4, React Router, TanStack Query, React Hook Form with Zod, Vitest and Testing Library. A single-page web app with no backend and no persistent store.
 - Package manager: pnpm. Node 24, pinned in `.nvmrc`.
 - Layout: a simple monolith with a flat `src/` (entry `src/main.tsx`, root component `src/App.tsx`, theme tokens in `src/index.css`). Folders such as `lib/`, `types/` and `test/` hold shared code; the `@/` alias points at `src/`. The monolithic layout is decision D13 in `.claude/README.md`. Also `e2e/` (Playwright), `docs/` (usage docs, index in `docs/README.md`), `scripts/` and `docker/`.
 
 ## Commands
 
 - `pnpm dev`: Vite dev server. Long-running, not a gate.
-- `pnpm build`: `tsc -b && vite build`. This is the only typecheck entry point.
-- `pnpm lint`: ESLint over the repo.
+- `pnpm build`: `tsc -b && vite build`. Runs the typecheck and the production build.
+- `pnpm typecheck`: `tsc -b`, the typecheck on its own.
+- `pnpm lint`: ESLint over the repo (150-line file ceiling, `no-console` except error and warn, no explicit `any`).
+- `pnpm format` / `pnpm format:check`: Prettier write / check.
+- `pnpm test`: Vitest in watch mode. Long-running, not a gate.
+- `pnpm test:run`: Vitest once, in jsdom, with shuffled order.
+- `pnpm test:coverage`: Vitest once with V8 coverage.
+- `pnpm test:e2e`: Playwright in Chromium against the production build. It starts its own `vite preview` on port 4173 (set `E2E_PORT` to change it). Run it after routing or layout changes.
 - `pnpm preview`: serves the production build. Long-running, not a gate.
-- No test runner and no formatter exist yet (gaps G2 and G3 in `.claude/README.md`).
-- Before claiming work is done, run `pnpm lint && pnpm build`. Both must pass.
+- `pnpm docker:build` / `pnpm docker:up` / `pnpm docker:down`: build the nginx image, start it detached on `APP_PORT` (default 8080), stop it. `VITE_*` values are baked in at build time. See `docs/docker.md`.
+- `pnpm docker:smoke`: starts the Compose stack, checks the SPA routes and cache headers, and always tears the stack down. Needs a running Docker daemon.
+- `bash scripts/check-docs.sh`: checks the README and PREPARATION_NOTES headings, relative links in `docs/`, that every component folder is documented, and that every dependency is named in PREPARATION_NOTES. Run it after editing docs.
+- Before claiming work is done, run `pnpm lint && pnpm format:check && pnpm build && pnpm test:run`. All must pass.
 
 ## Always
 

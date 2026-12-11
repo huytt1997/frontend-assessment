@@ -36,13 +36,13 @@ Source: foundational rules, engineering-best-practices §1–§5, rewritten as d
 
 ## Design-Token Discipline [engineering-best-practices §4]
 - Rule: Visual values that have a design-token equivalent are referenced through the token system, never hardcoded as literals.
-- Applies: Conditional. Applies to projects that maintain a design-token system (colors, spacing, typography defined centrally). Projects without one are not bound until they adopt one. Active in this repo (D6): the design tokens are the CSS custom properties in the `:root` block of `src/index.css`.
+- Applies: Conditional. Applies to projects that maintain a design-token system (colors, spacing, typography defined centrally). Projects without one are not bound until they adopt one. Active in this repo (D6, updated by D14): the design tokens are the Tailwind v4 `@theme` block in `src/index.css`, which generates CSS custom properties (`--color-*`, `--radius-*`, `--font-*`) and utilities such as `bg-primary`. The former `:root` tokens were replaced in 01-foundation.
 - Do:
-  - Reference the project's token system for color, spacing, and typography values, e.g. `var(--…)`.
-  - Add a new token to the `:root` block of `src/index.css` first, then reference it.
+  - Reference the project's token system for color, spacing, and typography values, e.g. `bg-primary` or `var(--color-primary)`.
+  - Add a new token to the `@theme` block of `src/index.css` first, then reference it.
   - Reserve inline or literal style values for genuinely runtime-computed values that have no token equivalent (e.g. an animated position, a measured dimension).
 - Avoid: A hardcoded hex or `rgb(` color, or a raw pixel value for spacing or typography, where a token already exists for that value.
-- Verify: Grep changed files for raw hex colors, `rgb(`, and raw pixel values outside the `:root` block of `src/index.css`; nothing new may appear. Existing raw px values in `src/App.css` and `src/index.css` are known violation V2, recorded in `.claude/README.md` (D7), not fixed here.
+- Verify: Grep changed files for raw hex colors, `rgb(`, and raw pixel values outside the `@theme` block of `src/index.css`; nothing new may appear. The raw px values of the template (known violation V2) were removed in 01-foundation together with `src/App.css`. Tailwind arbitrary values such as `p-[13px]` or `bg-[#fff]` count as raw values and are not allowed.
 - Exceptions: A one-off, genuinely unique visual treatment with no reasonable token equivalent may use a literal value, documented with why no token applies.
 
 ## Safety Guardrails for Irreversible Operations [engineering-best-practices §5]

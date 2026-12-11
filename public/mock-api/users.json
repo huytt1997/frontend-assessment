@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "name": "Ada Example",
+    "email": "ada@example.com",
+    "role": "admin",
+    "createdAt": "2026-01-05T09:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "name": "Grace Sample",
+    "email": "grace@example.com",
+    "role": "editor",
+    "createdAt": "2026-01-12T14:30:00.000Z"
+  },
+  {
+    "id": 3,
+    "name": "Linus Demo",
+    "email": "linus@example.com",
+    "role": "viewer",
+    "createdAt": "2026-01-19T08:15:00.000Z"
+  },
+  {
+    "id": 4,
+    "name": "Margaret Test",
+    "email": "margaret@example.com",
+    "role": "editor",
+    "createdAt": "2026-02-02T11:45:00.000Z"
+  },
+  {
+    "id": 5,
+    "name": "Alan Mock",
+    "email": "alan@example.com",
+    "role": "viewer",
+    "createdAt": "2026-02-09T16:20:00.000Z"
+  },
+  {
+    "id": 6,
+    "name": "Edsger Placeholder",
+    "email": "edsger@example.com",
+    "role": "viewer",
+    "createdAt": "2026-02-16T07:05:00.000Z"
+  },
+  {
+    "id": 7,
+    "name": "Barbara Fixture",
+    "email": "barbara@example.com",
+    "role": "admin",
+    "createdAt": "2026-02-23T13:10:00.000Z"
+  },
+  {
+    "id": 8,
+    "name": "Donald Sandbox",
+    "email": "donald@example.com",
+    "role": "editor",
+    "createdAt": "2026-03-02T10:00:00.000Z"
+  }
+]

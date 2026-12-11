@@ -21,6 +21,8 @@ CLAUDE.md                          root entry point: stack, commands, always-fol
 .gitignore                         adds local secrets and personal Claude overrides
 ```
 
+Outside this configuration: `README.md` and `PREPARATION_NOTES.md` sit at the root, the usage docs are in `docs/` (index `docs/README.md`), `scripts/check-docs.sh` checks them, and the application code is in `src/`, with Playwright specs in `e2e/` and the image files in `docker/`.
+
 ## Loading mechanism
 
 - Rules auto-load recursively from `.claude/rules/` at session launch, with the same priority as `.claude/CLAUDE.md`.
@@ -100,9 +102,9 @@ Each overlap has one home that holds the full text. Other files cross-reference 
 - D3 (user-approved): PascalCase component files, camelCase modules and hooks, `.test.ts` / `.test.tsx` test suffix.
 - D4 (user-approved): only `console.error` and `console.warn`, only inside error-handling paths, always with context. `console.log`, `console.info` and `console.debug` are never committed.
 - D5 (user-approved): only `VITE_*` env vars are client-exposed, and they must never hold secrets.
-- D6 (user-approved): the `:root` CSS custom properties in `src/index.css` are the design-token system, so engineering-best-practices §4 is active.
+- D6 (user-approved, updated by D14): the design-token system is in `src/index.css`, so engineering-best-practices §4 is active. The `:root` form named here was replaced by the Tailwind `@theme` block.
 - D7 (user-approved, resolves C1): existing violations are recorded in this file under "Known existing violations" and are not silently fixed.
-- D8 (user-approved): enforcement covers `ask` rules, `.gitignore` fixes and a PreToolUse lint/typecheck hook. ESLint plugins, a test runner, a formatter, CI and explicit `"strict": true` are follow-ups.
+- D8 (user-approved): enforcement covers `ask` rules, `.gitignore` fixes and a PreToolUse lint/typecheck hook. The follow-ups it named were ESLint plugins, a test runner, a formatter and explicit `"strict": true`. All four are now done (G1 partly, G2, G3 and G5 closed). CI is still open (G4).
 - D9 (architect's call): all rules are always-on, with no `paths:` frontmatter, so no mandatory rule is absent on a first edit.
 - D10 (architect's call): the PreToolUse hook triggers on `Bash` with `if: "Bash(git *)"` (broadened from `"Bash(git commit *)"`, see Loading mechanism), not on Edit/Write. An edit-time hook would lint the old content and could block the edit that fixes the error.
 - D11 (architect's call): the ask-list also covers `git clean -f`, remote branch deletion and `git commit -n`. `.gitignore` adds `!.env.example`.
@@ -129,9 +131,9 @@ Gaps are not fixed by this configuration. Each item says what to add and which r
 - G2 (closed by 01-foundation): Vitest with jsdom and Testing Library is installed. `pnpm test:run` runs it once with shuffled order, and `pnpm test:coverage` gives V8 branch coverage. The command is documented in `CLAUDE.md`. It enforces testing-practices §1–§4 and the verification steps of component-design §1–§2.
 - G3 (closed by 01-foundation): Prettier is installed with `pnpm format` and `pnpm format:check`, and the Tailwind class-order plugin is on. This lets the global "never commit unformatted code" instruction be checked (C4).
 - G4: No CI. Add a workflow that runs the fast gate on every push, so a bypassed local hook is still caught.
-- G5: `strict` is only implicit, from the TypeScript 6 default. Add an explicit `"strict": true` to the tsconfig. It would make type-safety §1 visible in config.
+- G5 (closed by 01-foundation): `"strict": true` is set explicitly in `tsconfig.app.json`, which makes type-safety §1 visible in config.
 - G6: It is undecided whether versioned data persisted in browser storage triggers data-migrations §1. The rule tells Claude to ask. Decide when the first persisted data appears, then update that rule.
-- G7: `README.md` is still the Vite template. Replace it with a project README in the same change that alters setup or commands (documentation-maintenance §1).
+- G7 (closed by 22-docs-final): `README.md` covers the overview, stack, folder structure, setup, scripts, testing, Docker, using the kit, configuration and the starting-a-new-app checklist. It links every file in `docs/` through `docs/README.md`, and `scripts/check-docs.sh` keeps those links and headings from drifting (documentation-maintenance §1).
 - G8: Bash permission rules are text-prefix matches only. For example, `git -C . push --force` evades them. Confirm such commands explicitly (engineering-best-practices §5), or add a hook that matches normalized commands.
 - G9: The hook gates only commits made through Claude's Bash tool, not commits made from a human terminal. Add a git-side pre-commit check or CI so that error-handling §2 covers all commits.
 - G10: The hook's `if` is a literal text-prefix match, now `"Bash(git *)"`. It catches rewritten commit forms such as `git -C <dir> commit`, but a sufficiently indirect invocation can still evade it. Examples are piping the command through `sh -c`, `xargs`, or another shell layer. This is narrower than G8: it concerns only whether the commit hook is routed, not `ask`-rule prefix matching for destructive operations. Closing it needs a hook that matches normalized commands, or a git-side check (G9).
@@ -160,6 +162,13 @@ Run these commands from the repo root:
 - `bash .claude/checks/check-claude-config.test.sh`: fixture tests for the checker.
 - `bash .claude/checks/check-claude-config.sh all`: the full structural check (invariants, rules, enforcement, entry).
 - `bash .claude/hooks/pre-commit-check.test.sh`: behaviour test for the commit hook.
-- `pnpm lint && pnpm build`: the app still lints and typechecks.
+- `pnpm lint && pnpm format:check && pnpm build && pnpm test:run`: the fast gate (lint, formatting, typecheck and build, tests).
+- `pnpm test:coverage`: the same tests with V8 branch coverage.
+- `pnpm format:check && pnpm typecheck`: formatting and the type checker on their own.
+- `pnpm test:e2e`: the Playwright suite against the production build. Outside CI it reuses a server on `E2E_PORT`, and it starts its own `pnpm preview` on port 4173 otherwise.
+- `pnpm docker:smoke`: builds and starts the Compose stack, checks the SPA routes and cache headers, and tears it down. It needs a running Docker daemon.
+- `bash scripts/check-docs.sh`: README and PREPARATION_NOTES headings, relative links in `docs/`, component documentation coverage, and dependency mentions.
 
-This is a configuration-only task with no application code and no test runner, so it was verified structurally (C4). The checker proves that every source section is carried by its home rule file with its required phrases, that no `@`-import or frontmatter appears in loaded files, that `CLAUDE.md` is small and indexes every rule file, and that the enforcement config is present.
+The full final gate, run at 22-docs-final, is `pnpm lint && pnpm format:check && pnpm build && pnpm test:run && pnpm test:e2e && bash .claude/checks/check-claude-config.sh all`, with `pnpm docker:smoke` and `bash scripts/check-docs.sh` as well.
+
+The original configuration-only task had no application code and no test runner, so its rule-file changes were verified structurally (C4). Since 01-foundation the gate above also covers the app code. The rule-file edits of 01-foundation are checked by `check-claude-config.sh all`. The checker proves that every source section is carried by its home rule file with its required phrases, that no `@`-import or frontmatter appears in loaded files, that `CLAUDE.md` is small and indexes every rule file, and that the enforcement config is present.

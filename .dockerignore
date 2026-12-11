@@ -1,0 +1,16 @@
+# Keep the build context small and free of local secrets (security §3).
+node_modules
+dist
+dist-ssr
+coverage
+playwright-report
+test-results
+.git
+.agentic
+.claude
+.superpowers
+.worktrees
+tasks
+.env*
+!.env.example
+*.log

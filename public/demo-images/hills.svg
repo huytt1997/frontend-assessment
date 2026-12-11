@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Green hills">
+  <rect width="400" height="300" fill="#bae6fd"/>
+  <circle cx="320" cy="70" r="30" fill="#fef08a"/>
+  <path d="M0 200 Q100 120 200 190 T400 170 L400 300 L0 300 Z" fill="#16a34a"/>
+  <path d="M0 250 Q140 200 260 250 T400 240 L400 300 L0 300 Z" fill="#15803d"/>
+</svg>

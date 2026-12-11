@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Desert dunes">
+  <rect width="400" height="300" fill="#fde68a"/>
+  <circle cx="90" cy="70" r="28" fill="#fbbf24"/>
+  <path d="M0 200 Q120 150 220 200 T400 180 L400 300 L0 300 Z" fill="#d97706"/>
+  <path d="M0 250 Q160 210 300 260 T400 250 L400 300 L0 300 Z" fill="#b45309"/>
+</svg>
