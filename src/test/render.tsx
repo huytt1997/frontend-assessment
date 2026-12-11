@@ -8,6 +8,7 @@ import {
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { ShortcutsProvider } from '@/components/shortcuts'
+import { JobsProvider } from '@/providers/JobsProvider'
 
 export { screen, waitFor, within } from '@testing-library/react'
 
@@ -24,7 +25,9 @@ export type RenderWithProvidersResult = RenderResult & {
 }
 
 // Renders `ui` inside a fresh QueryClient (no retries, no GC timers, so tests
-// stay deterministic), a MemoryRouter starting at `route` and a ShortcutsProvider.
+// stay deterministic), a MemoryRouter starting at `route`, a JobsProvider and a
+// ShortcutsProvider. ToastProvider is not included: its always-rendered viewport
+// would appear inside every test container, so toast-using tests add it themselves.
 export function renderWithProviders(
   ui: ReactElement,
   options: RenderWithProvidersOptions = {},
@@ -43,7 +46,9 @@ export function renderWithProviders(
     wrapper: ({ children }) => (
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={[route]}>
-          <ShortcutsProvider>{children}</ShortcutsProvider>
+          <JobsProvider>
+            <ShortcutsProvider>{children}</ShortcutsProvider>
+          </JobsProvider>
         </MemoryRouter>
       </QueryClientProvider>
     ),

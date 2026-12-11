@@ -11,6 +11,8 @@ import {
   stubFrames,
 } from './ProductDetailPage.testApi'
 
+const CREATE_BUTTON_NAME = 'Create 360° Product View'
+
 describe('ProductDetailPage', () => {
   afterEach(() => {
     vi.restoreAllMocks()
@@ -60,6 +62,32 @@ describe('ProductDetailPage', () => {
     expect(
       screen.getByRole('link', { name: 'Browse the catalog' }),
     ).toHaveAttribute('href', '/')
+  })
+
+  it('offers the job panel for a found product', async () => {
+    stubFrames((productId) => jsonResponse(framesBody(productId)))
+
+    renderPage(`/products/${PRODUCT_ID}`)
+
+    expect(
+      await screen.findByRole('button', { name: CREATE_BUTTON_NAME }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows no job panel on the not-found state', async () => {
+    stubFrames(() => errorResponse(404))
+
+    renderPage('/products/ast_99999', null)
+
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Product not found',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: CREATE_BUTTON_NAME }),
+    ).not.toBeInTheDocument()
   })
 
   it('an id longer than 64 characters shows not found without a request', () => {

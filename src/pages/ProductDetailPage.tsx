@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { isApiError } from '@/api/errors'
 import { useCachedProduct } from '@/api/product/useCachedProduct'
 import { useProductFrames } from '@/api/product/useProductFrames'
+import { CreateJobPanel } from '@/components/product/CreateJobPanel'
 import { ProductHeader } from '@/components/product/ProductHeader'
 import { ProductViewerSection } from '@/components/product/ProductViewerSection'
 import { parseProductId } from '@/lib/parseProductId'
@@ -10,7 +11,7 @@ import { paths } from '@/routes/paths'
 const NOT_FOUND_STATUS = 404
 
 // /products/:productId. The header comes from the catalog cache (D-08); the viewer loads its
-// own frames. The right-hand aside is the slot for the job panel (plan 05).
+// own frames. The right-hand aside holds the job panel (plan 05).
 export function ProductDetailPage() {
   const { productId } = useParams()
   const id = parseProductId(productId)
@@ -43,7 +44,12 @@ function ProductDetail({ productId }: { productId: string }) {
             }}
           />
         </div>
-        <aside aria-label="Product actions" className="lg:col-span-2" />
+        <aside aria-label="Product actions" className="lg:col-span-2">
+          <CreateJobPanel
+            productId={productId}
+            productName={product?.name ?? null}
+          />
+        </aside>
       </div>
     </div>
   )

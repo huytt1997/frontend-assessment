@@ -3,6 +3,7 @@ import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { createQueryClient } from '@/api/queryClient'
 import { ShortcutsProvider } from '@/components/shortcuts'
 import { ToastProvider } from '@/components/ui/Toast'
+import { JobsProvider } from './JobsProvider'
 
 export type AppProvidersProps = {
   children: ReactNode
@@ -15,9 +16,11 @@ export function AppProviders({ children, queryClient }: AppProvidersProps) {
   const [defaultClient] = useState(createQueryClient)
   return (
     <QueryClientProvider client={queryClient ?? defaultClient}>
-      <ToastProvider>
-        <ShortcutsProvider>{children}</ShortcutsProvider>
-      </ToastProvider>
+      <JobsProvider>
+        <ToastProvider>
+          <ShortcutsProvider>{children}</ShortcutsProvider>
+        </ToastProvider>
+      </JobsProvider>
     </QueryClientProvider>
   )
 }

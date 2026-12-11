@@ -133,6 +133,7 @@ Gaps are not fixed by this configuration. Each item says what to add and which r
 - G4: No CI. Add a workflow that runs the fast gate on every push, so a bypassed local hook is still caught.
 - G5 (closed by 01-foundation): `"strict": true` is set explicitly in `tsconfig.app.json`, which makes type-safety §1 visible in config.
 - G6: It is undecided whether versioned data persisted in browser storage triggers data-migrations §1. The rule tells Claude to ask. Decide when the first persisted data appears, then update that rule.
+  - Decided for `phiro.trackedJobs` (T-20261211-1021, D-02): data-migrations §1 does not apply. It is a disposable client cache; a value with an unknown version or failed validation is discarded and the list starts empty. Documented in `docs/jobs.md`.
 - G7 (closed by 22-docs-final): `README.md` covers the overview, stack, folder structure, setup, scripts, testing, Docker, using the kit, configuration and the starting-a-new-app checklist. It links every file in `docs/` through `docs/README.md`, and `scripts/check-docs.sh` keeps those links and headings from drifting (documentation-maintenance §1).
 - G8: Bash permission rules are text-prefix matches only. For example, `git -C . push --force` evades them. Confirm such commands explicitly (engineering-best-practices §5), or add a hook that matches normalized commands.
 - G9: The hook gates only commits made through Claude's Bash tool, not commits made from a human terminal. Add a git-side pre-commit check or CI so that error-handling §2 covers all commits.
