@@ -20,6 +20,7 @@ These pages describe how to use the kit. Start with the [project README](../READ
 ## Pages
 
 - [Catalog](catalog.md): the product grid at `/`, with search in `?q=`, infinite scroll, virtualization and lazy images.
+- [Product viewer](product-viewer.md): the detail page at `/products/:productId`, the 360-degree view, its preloading and states.
 
 ## Components
 
