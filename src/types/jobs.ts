@@ -65,4 +65,7 @@ export const storedJobsSchema = z.object({
 })
 export type StoredJobs = z.infer<typeof storedJobsSchema>
 
-export type JobsAction = { type: 'tracked'; job: TrackedJob }
+export type JobsAction =
+  | { type: 'tracked'; job: TrackedJob }
+  | { type: 'snapshot'; snapshot: JobSnapshot }
+  | { type: 'gone'; jobId: string }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, fireEvent, within } from '@testing-library/react'
-import { trackedJob } from '@/api/jobs/jobTestApi'
+import { act, render, screen, fireEvent, within } from '@testing-library/react'
+import { fakeStreams, trackedJob, wireJob } from '@/api/jobs/jobTestApi'
 import { JobsProvider } from './JobsProvider'
 import { useTrackedJobs } from './useTrackedJobs'
 
@@ -85,5 +85,35 @@ describe('JobsProvider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     expect(() => render(<RegistryProbe />)).toThrow(/JobsProvider/)
+  })
+})
+
+// Shows each job's status and progress as text, so the test reads what the user would see.
+function StatusProbe() {
+  const { jobs } = useTrackedJobs()
+  return (
+    <ul aria-label="Job statuses">
+      {jobs.map((job) => (
+        <li key={job.jobId}>{`${job.status} ${job.progress}`}</li>
+      ))}
+    </ul>
+  )
+}
+
+describe('JobsProvider live updates', () => {
+  it('applies snapshots from the job streams to the registry', () => {
+    const { streams, factory } = fakeStreams()
+    render(
+      <JobsProvider
+        initialJobs={[trackedJob({ jobId: 'job_live' })]}
+        createEventSource={factory}
+      >
+        <StatusProbe />
+      </JobsProvider>,
+    )
+
+    act(() => streams[0]?.emitStatus(wireJob('job_live', 'running', 42)))
+
+    expect(screen.getByRole('listitem')).toHaveTextContent('running 42')
   })
 })
