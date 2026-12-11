@@ -21,7 +21,7 @@ export function RouteErrorPage() {
         title="This page could not be shown"
         message="Something went wrong while loading this page. Go back home and try again."
       />
-      <Link to={paths.home} className="text-primary underline">
+      <Link to={paths.catalog} className="text-primary underline">
         Back to home
       </Link>
     </Container>

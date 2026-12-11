@@ -82,16 +82,18 @@ Each dependency was added for the purpose below, after checking that the existin
 
 Runtime dependencies (shipped in the browser bundle):
 
-| Package                 | Purpose                                                           |
-| ----------------------- | ----------------------------------------------------------------- |
-| `react`                 | UI library.                                                       |
-| `react-dom`             | DOM renderer for React.                                           |
-| `react-router`          | Client-side routing: the route table and the route error element. |
-| `@tanstack/react-query` | Server-state cache and retry policy for the API layer.            |
-| `react-hook-form`       | Form state and field registration for the form example.           |
-| `@hookform/resolvers`   | Bridges React Hook Form to a Zod schema.                          |
-| `zod`                   | Runtime validation of `VITE_*` environment values and form input. |
-| `lucide-react`          | Icon set used by primitives and layout components.                |
+| Package                  | Purpose                                                                                                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `react`                  | UI library.                                                                                                                       |
+| `react-dom`              | DOM renderer for React.                                                                                                           |
+| `react-router`           | Client-side routing: the route table and the route error element.                                                                 |
+| `@tanstack/react-query`  | Server-state cache and retry policy for the API layer.                                                                            |
+| `react-hook-form`        | Form state and field registration for the form example.                                                                           |
+| `@hookform/resolvers`    | Bridges React Hook Form to a Zod schema.                                                                                          |
+| `zod`                    | Runtime validation of `VITE_*` environment values and form input.                                                                 |
+| `lucide-react`           | Icon set used by primitives and layout components.                                                                                |
+| `@fontsource/newsreader` | Self-hosted serif typeface for headings (`--font-display`), so the app makes no runtime Google Fonts call. Weights 400, 500, 600. |
+| `@fontsource/archivo`    | Self-hosted grotesk typeface for body text and controls (`--font-sans`). Weights 400, 500, 600.                                   |
 
 Development and tooling dependencies:
 

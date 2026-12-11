@@ -2,8 +2,6 @@
 
 Two data-list components under `src/components/ui/<Name>/`: `DataTable` (a generic, sortable table with loading, error and empty states) and `FilterBar` (a search box, select filters and a reset button for list pages). Each folder has its component, its tests and an `index.ts` with named exports. Import from the folder, for example `import { DataTable } from '@/components/ui/DataTable'`.
 
-The showcase demos `src/pages/showcase/demos/DataTableDemo.tsx` and `FilterBarDemo.tsx` are deletable examples. Their rows are sample data, not an API.
-
 ## DataTable
 
 A semantic `<table>` inside a labelled scroll region. Each column is declared once and the table renders it for every row.
@@ -100,7 +98,7 @@ A `role="search"` landmark (named by `label`, default "Filters") holding a `Sear
 
 ## Server-side sorting and filtering recipe
 
-The components stay presentational. For server data, keep the sort and filter state in the page, put them in the TanStack Query key, and pass them down. The sketch below follows the pattern in `src/api/demo/useDemoUsers.ts`. It is not part of the code base.
+The components stay presentational. For server data, keep the sort and filter state in the page, put them in the TanStack Query key, and pass them down. The sketch below follows the service pattern in [docs/api.md](../api.md). It is not part of the code base.
 
 ```tsx
 const [sort, setSort] = useState<SortState | null>({ columnId: 'name', direction: 'asc' })
@@ -120,4 +118,4 @@ const query = useQuery({
   onRetry={() => void query.refetch()} />
 ```
 
-`fetchProjects` must validate the response at the boundary (Zod, as in `src/api/demo/types.ts`) and pass the sort and filter values as query parameters. Keep the error message generic: `DataTable` accepts only a string, so raw error objects never reach the UI.
+`fetchProjects` must validate the response at the boundary (Zod, as in [docs/api.md](../api.md)) and pass the sort and filter values as query parameters. Keep the error message generic: `DataTable` accepts only a string, so raw error objects never reach the UI.

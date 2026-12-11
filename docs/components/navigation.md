@@ -1,6 +1,6 @@
 # Navigation
 
-Three navigation components under `src/components/ui/<Name>/`, built to the WAI-ARIA patterns (tabs) and to plain semantic HTML (pagination, breadcrumb). Each folder has its component, its tests and an `index.ts` with named exports. The showcase demos in `src/pages/showcase/demos/` (`TabsDemo`, `PaginationDemo`, `BreadcrumbDemo`) are deletable examples, not part of the API.
+Three navigation components under `src/components/ui/<Name>/`, built to the WAI-ARIA patterns (tabs) and to plain semantic HTML (pagination, breadcrumb). Each folder has its component, its tests and an `index.ts` with named exports.
 
 ## Tabs
 

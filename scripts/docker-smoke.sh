@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test for the Docker image and Compose stack (plan 11).
-# Builds and starts the stack, checks SPA routes, the static fixture and the
-# cache headers, then always tears the stack down, even when a check fails.
+# Builds and starts the stack, checks SPA routes and the cache headers, then
+# always tears the stack down, even when a check fails.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,7 +10,6 @@ BASE_URL="http://localhost:${APP_PORT}"
 SMOKE_MAX_ATTEMPTS="${SMOKE_MAX_ATTEMPTS:-30}"
 READY_POLL_INTERVAL_SECONDS=1
 SPA_SHELL_MARKER='<div id="root">'
-FIXTURE_PATH='/mock-api/users.json'
 IMMUTABLE_TOKEN='immutable'
 NO_CACHE_TOKEN='no-cache'
 
@@ -79,19 +78,6 @@ check_index_not_cached_long_term() {
   echo "docker-smoke: ok GET / Cache-Control contains ${NO_CACHE_TOKEN}"
 }
 
-check_fixture() {
-  local status content_type
-  status="$(fetch "$FIXTURE_PATH" "$SCRATCH/fixture.body" "$SCRATCH/fixture.headers")" \
-    || fail "GET ${FIXTURE_PATH} could not connect to ${BASE_URL}"
-  [[ "$status" == "200" ]] || fail "GET ${FIXTURE_PATH} returned HTTP ${status}, expected 200"
-  content_type="$(header_value content-type "$SCRATCH/fixture.headers")"
-  [[ "$content_type" == application/json* ]] \
-    || fail "GET ${FIXTURE_PATH} Content-Type is '${content_type}', expected application/json"
-  node -e 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"))' "$SCRATCH/fixture.body" \
-    || fail "GET ${FIXTURE_PATH} body is not valid JSON"
-  echo "docker-smoke: ok GET ${FIXTURE_PATH} -> 200 application/json"
-}
-
 check_hashed_asset_immutable() {
   local index_html asset status cache_control
   index_html="$(curl -fsS "${BASE_URL}/")" || fail "GET / could not connect to ${BASE_URL}"
@@ -135,11 +121,10 @@ docker compose up -d --build
 
 wait_until_ready
 check_spa_route /
-check_spa_route /components/button
-check_spa_route /examples/data
+check_spa_route /products/ast_00001
+check_spa_route /jobs
 check_spa_route /does-not-exist
 check_index_not_cached_long_term
-check_fixture
 check_hashed_asset_immutable
 check_container_healthy
 

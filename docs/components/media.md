@@ -2,8 +2,6 @@
 
 Two image components under `src/components/ui/<Name>/` and one hook in `src/hooks/useIntersectionObserver.ts`. Import from the folder, for example `import { Image } from '@/components/ui/Image'` or `import { ImageGrid } from '@/components/ui/ImageGrid'`.
 
-The showcase demos `src/pages/showcase/demos/ImageDemo.tsx` and `ImageGridDemo.tsx` are deletable examples. Their images are the placeholder SVGs in `public/demo-images/`, which are assets rather than app styling.
-
 ## Image
 
 A lazy-loaded `<img>` with a loading overlay and a fallback on error. The frame reserves its aspect ratio before the image loads, so the layout does not shift.

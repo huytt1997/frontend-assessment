@@ -73,6 +73,6 @@ describe('createApiClient success path', () => {
 
     await apiClient.get('/users/2', userSchema)
 
-    expect(fetchMock.mock.calls[0][0]).toBe('/mock-api/users/2')
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8000/users/2')
   })
 })

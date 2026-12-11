@@ -6,8 +6,6 @@ Accessible drag and drop under `src/components/ui/`. Both pieces are hand-rolled
 
 A reorderable list in `src/components/ui/SortableList/`. Import it from the folder: `import { SortableList } from '@/components/ui/SortableList'`.
 
-The showcase demo `src/pages/showcase/demos/SortableListDemo.tsx` is a deletable example. It is served at `/components/sortable-list`.
-
 The list does not own its order. It calls `onReorder` with the new array, and the parent stores it. The pure helper `moveItem` in `src/lib/data/moveItem.ts` builds that array without mutating the input.
 
 ### Usage
@@ -54,8 +52,6 @@ Drag a row by its `li` onto another row. Dropping on the row it started from doe
 ## FileDropzone
 
 A drop area for files in `src/components/ui/FileDropzone/`. Import it from the folder: `import { FileDropzone } from '@/components/ui/FileDropzone'`.
-
-The showcase demo `src/pages/showcase/demos/FileDropzoneDemo.tsx` is a deletable example. It is served at `/components/file-dropzone`.
 
 The zone does not store files. It calls `onFiles` with the accepted files, and the parent decides what to do with them.
 

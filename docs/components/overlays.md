@@ -1,6 +1,6 @@
 # Overlays
 
-Four hand-rolled overlay components under `src/components/ui/<Name>/`, built to the WAI-ARIA patterns. There is no headless-UI library. Each folder has its component, its tests and an `index.ts` with named exports. The showcase demos in `src/pages/showcase/demos/` are deletable examples, not part of the API.
+Four hand-rolled overlay components under `src/components/ui/<Name>/`, built to the WAI-ARIA patterns. There is no headless-UI library. Each folder has its component, its tests and an `index.ts` with named exports.
 
 ## Modal
 

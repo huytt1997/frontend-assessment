@@ -12,9 +12,9 @@ RUN pnpm install --frozen-lockfile
 # baked into the bundle, so changing them needs a rebuild (no runtime injection).
 # Build args are visible in `docker history`: never pass a secret here (security §3).
 FROM deps AS build
-ARG VITE_API_BASE_URL=/mock-api
+ARG VITE_API_BASE_URL=http://localhost:8000
 ARG VITE_API_TIMEOUT_MS=10000
-ARG VITE_APP_NAME="React Starter Kit"
+ARG VITE_APP_NAME="Phiro Furniture Catalog"
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
     VITE_API_TIMEOUT_MS=${VITE_API_TIMEOUT_MS} \
     VITE_APP_NAME=${VITE_APP_NAME}

@@ -192,7 +192,3 @@ switch (state) {
 ```
 
 `assertNever` (from `@/lib/assertNever`) makes a missing case a compile error. The Spinner announces loading through its `role="status"` region, and the Skeleton is hidden from assistive technology.
-
-## Showcase demos
-
-`src/pages/showcase/demos/LayoutDemo.tsx`, `PageScaffoldDemo.tsx` and `StatesDemo.tsx` show each piece above. They are deletable usage examples and do not depend on app data. The showcase route that lists them is built in a later plan.

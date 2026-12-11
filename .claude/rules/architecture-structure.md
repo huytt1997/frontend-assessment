@@ -17,7 +17,7 @@ Source: foundational rules, architecture-structure §1–§5, rewritten as direc
 ## Component Folder Entry Points [architecture-structure §2]
 
 - Rule: A component folder that has an `index.ts` entry point exports its public surface there with named exports.
-- Applies: Folders under `src/components/ui/`, plus `ErrorBoundary`, `LazySection` and `shortcuts` under `src/components/`. `src/components/layout/`, `src/hooks/` and `src/lib/` files are imported directly. Active in this repo.
+- Applies: Folders under `src/components/ui/`, plus `ErrorBoundary`, `LazySection` and `shortcuts` under `src/components/`. `src/components/layout/`, `src/components/catalog/`, `src/components/product/`, `src/components/jobs/`, `src/hooks/` and `src/lib/` files are imported directly (D-09: the feature folders have no `index.ts`). Active in this repo.
 - Do:
   - Export from `index.ts` only what code outside the folder needs.
   - Cite contract-compatibility §2 when changing a folder's exported surface.
@@ -43,7 +43,7 @@ Source: foundational rules, architecture-structure §1–§5, rewritten as direc
 - Do:
   - Wrap all calls to a given data source in hooks or service functions kept in a dedicated segment (e.g. an `api/` folder).
   - UI components consume those hooks or services, never the raw client.
-  - This repo (D13): data access lives in `src/api/` (client, URL building, errors, QueryClient factory, demo service). Components reach data only through hooks built on it.
+  - This repo (D13): data access lives in `src/api/` (client, URL building, errors, QueryClient factory). Components reach data only through hooks built on it.
 - Avoid: A presentational component importing a database or HTTP client directly and calling it inline.
 - Verify: A grep for the raw client's import or call pattern inside UI-only directories returns nothing.
 - Exceptions: A thin, purely presentational demo or storybook file calling a mock directly for isolated preview purposes is not the same concern this rule targets.

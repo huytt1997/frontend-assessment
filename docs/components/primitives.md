@@ -2,7 +2,7 @@
 
 Six reusable building blocks under `src/components/ui/<Name>/`. Each folder has a component file, its tests and an `index.ts` with named exports. Import from the folder, for example `import { Button } from '@/components/ui/Button'`.
 
-Variants and sizes come from static class maps, keyed by the shared `Size` and `Tone` types in `@/types/ui`. Icons come from `lucide-react` and are hidden from assistive technology. The showcase demos under `src/pages/showcase/demos/` are deletable examples for these components.
+Variants and sizes come from static class maps, keyed by the shared `Size` and `Tone` types in `@/types/ui`. Icons come from `lucide-react` and are hidden from assistive technology.
 
 ## Button
 

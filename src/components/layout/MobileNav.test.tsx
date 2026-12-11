@@ -24,8 +24,8 @@ function renderNav(initialPaths: string[] = ['/']) {
         path: '/',
         element: <TestLayout />,
         children: [
-          { index: true, element: <p>Home page</p> },
-          { path: 'components', element: <p>Components page</p> },
+          { index: true, element: <p>Catalog page</p> },
+          { path: 'jobs', element: <p>Jobs page</p> },
         ],
       },
     ],
@@ -79,7 +79,9 @@ describe('MobileNav', () => {
 
     await user.click(toggle)
     await user.tab()
-    expect(within(getPanel()).getByRole('link', { name: 'Home' })).toHaveFocus()
+    expect(
+      within(getPanel()).getByRole('link', { name: 'Catalog' }),
+    ).toHaveFocus()
 
     await user.keyboard('{Escape}')
 
@@ -92,18 +94,16 @@ describe('MobileNav', () => {
     const { user, router } = renderNav()
 
     await user.click(getToggle())
-    await user.click(
-      within(getPanel()).getByRole('link', { name: 'Components' }),
-    )
+    await user.click(within(getPanel()).getByRole('link', { name: 'Jobs' }))
 
-    expect(router.state.location.pathname).toBe('/components')
+    expect(router.state.location.pathname).toBe('/jobs')
     expect(getPanel()).not.toBeVisible()
     expect(getToggle()).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('browser back closes an open panel', async () => {
-    const { user, router } = renderNav(['/', '/components'])
-    expect(router.state.location.pathname).toBe('/components')
+    const { user, router } = renderNav(['/', '/jobs'])
+    expect(router.state.location.pathname).toBe('/jobs')
 
     await user.click(getToggle())
     expect(getPanel()).toBeVisible()

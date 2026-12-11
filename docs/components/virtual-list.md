@@ -2,8 +2,6 @@
 
 A windowed list under `src/components/ui/VirtualList/`. It mounts only the rows inside the viewport, plus an overscan margin, so a list of 10 000 or more rows stays responsive. Import it from the folder: `import { VirtualList } from '@/components/ui/VirtualList'`.
 
-The showcase demo `src/pages/showcase/demos/VirtualListDemo.tsx` is a deletable example with 10 000 generated rows. It is served at `/components/virtual-list`.
-
 No library is used. The windowing math is a pure function, `getVirtualRange`, in the same folder.
 
 ## Usage

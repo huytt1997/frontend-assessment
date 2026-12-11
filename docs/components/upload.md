@@ -2,13 +2,12 @@
 
 Multi-file upload with per-file progress, cancel, retry and remove. The pieces are transport-agnostic, so any backend can be wired in. An XHR transport for multipart `POST` endpoints is included.
 
-| Piece         | Location                                        | Role                                             |
-| ------------- | ----------------------------------------------- | ------------------------------------------------ |
-| Transport     | `src/api/upload.ts`, `src/api/uploadTypes.ts`   | `UploadFn` type and `createXhrUploader`          |
-| Queue hook    | `src/hooks/useUploadQueue.ts`                   | Concurrency, status, cancel, retry, remove       |
-| Reducer       | `src/hooks/uploadQueueReducer.ts`               | Pure status transitions                          |
-| Component     | `src/components/ui/FileUploader/`               | `FileUploader`, built on `FileDropzone`          |
-| Showcase demo | `src/pages/showcase/demos/FileUploaderDemo.tsx` | Deletable example at `/components/file-uploader` |
+| Piece      | Location                                      | Role                                       |
+| ---------- | --------------------------------------------- | ------------------------------------------ |
+| Transport  | `src/api/upload.ts`, `src/api/uploadTypes.ts` | `UploadFn` type and `createXhrUploader`    |
+| Queue hook | `src/hooks/useUploadQueue.ts`                 | Concurrency, status, cancel, retry, remove |
+| Reducer    | `src/hooks/uploadQueueReducer.ts`             | Pure status transitions                    |
+| Component  | `src/components/ui/FileUploader/`             | `FileUploader`, built on `FileDropzone`    |
 
 ## Wiring a real endpoint
 
@@ -100,4 +99,4 @@ const { items, addFiles, cancel, retry, remove, clearCompleted } =
 - No resumable or chunked uploads. Each file is one request. A failed request restarts from zero.
 - Retry is manual. There is no automatic backoff.
 - The rejection list belongs to the last drop or pick. It is not cumulative.
-- The demo transport is for the showcase only. Delete `fakeUploadTransport.ts` and `FileUploaderDemo.tsx` together.
+- `fakeUploadTransport.ts` is a stand-in transport for previews and tests. Replace it with a real transport before shipping an upload.

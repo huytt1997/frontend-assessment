@@ -2,8 +2,6 @@
 
 Two components for looking at images in more detail than a grid tile allows. Import from the folder, for example `import { ImagePreview } from '@/components/ui/ImagePreview'` or `import { CanvasImageViewer } from '@/components/ui/CanvasImageViewer'`.
 
-The showcase demos `src/pages/showcase/demos/ImagePreviewDemo.tsx` and `CanvasImageViewerDemo.tsx` are deletable examples. Their images are the placeholder SVGs in `public/demo-images/`.
-
 ## ImagePreview
 
 A lightbox over a list of images. It is built on `Modal`, so the dialog is labelled by the current image's alt text, focus is trapped while it is open, Escape closes it, and focus returns to the element that opened it.
@@ -67,7 +65,7 @@ The browser reports an image's size as `naturalWidth` and `naturalHeight`. An SV
 
 ```tsx
 <CanvasImageViewer
-  src="/demo-images/sunset.svg"
+  src="/img/example.png"
   alt="Sunset"
   imageSize={{ width: 400, height: 300 }}
 />

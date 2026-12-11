@@ -1,11 +1,13 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { collectConsoleErrors } from './consoleErrors'
+import { installMockBackend, type MockBackend } from './support/mockBackend'
 
 // Viewports: the phone width is below Tailwind's md breakpoint, the desktop width above it.
 const PHONE_VIEWPORT = { width: 375, height: 800 }
 const DESKTOP_VIEWPORT = { width: 1280, height: 800 }
 // Upper bound on Tab presses before a walkthrough gives up, so a missing stop fails fast.
 const MAX_TAB_PRESSES = 40
+const JOBS_TITLE = 'Jobs · Phiro Furniture Catalog'
 
 // Presses Tab until `target` is the focused element. Uses only the keyboard, as a user would.
 async function tabTo(page: Page, target: Locator): Promise<void> {
@@ -20,17 +22,20 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
 
 test.describe('accessibility', () => {
   let consoleErrors: string[] = []
+  let mock: MockBackend
 
-  test.beforeEach(({ page }) => {
+  test.beforeEach(async ({ page }) => {
     consoleErrors = collectConsoleErrors(page)
+    mock = await installMockBackend(page)
   })
 
   test.afterEach(() => {
     expect(consoleErrors).toEqual([])
+    expect(mock.unhandled).toEqual([])
   })
 
   test.describe('responsive navigation', () => {
-    test('mobile menu navigation', async ({ page }) => {
+    test('mobile menu navigation @touch-only', async ({ page }) => {
       await page.setViewportSize(PHONE_VIEWPORT)
       await page.goto('/')
       const menuButton = page.getByRole('button', { name: 'Menu' })
@@ -44,25 +49,29 @@ test.describe('accessibility', () => {
       await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
       await expect(mobileNav).toBeVisible()
 
-      await mobileNav.getByRole('link', { name: 'Components' }).click()
-      await expect(page).toHaveURL(/\/components$/)
+      await mobileNav.getByRole('link', { name: 'Jobs' }).click()
+      await expect(page).toHaveURL(/\/jobs$/)
       await expect(
-        page.getByRole('heading', { level: 1, name: 'Components' }),
+        page.getByRole('heading', { level: 1, name: 'Jobs' }),
       ).toBeVisible()
       await expect(mobileNav).toBeHidden()
       await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+
+      // Escape closes the reopened menu and returns focus to its toggle.
+      await menuButton.click()
+      await expect(mobileNav).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(mobileNav).toBeHidden()
+      await expect(menuButton).toBeFocused()
     })
 
     test('desktop inline navigation', async ({ page }) => {
       await page.setViewportSize(DESKTOP_VIEWPORT)
       await page.goto('/')
 
-      await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
-      await expect(
-        page.getByRole('navigation', { name: 'Main' }).getByRole('link', {
-          name: 'Components',
-        }),
-      ).toBeVisible()
+      const mainNav = page.getByRole('navigation', { name: 'Main' })
+      await expect(mainNav).toBeVisible()
+      await expect(mainNav.getByRole('link', { name: 'Jobs' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
     })
   })
@@ -87,28 +96,11 @@ test.describe('accessibility', () => {
       const mainNav = page.getByRole('navigation', { name: 'Main' })
 
       // Nav link reached by Tab, activated by Enter, moves focus into <main>.
-      await tabTo(page, mainNav.getByRole('link', { name: 'Components' }))
+      await tabTo(page, mainNav.getByRole('link', { name: 'Jobs' }))
       await page.keyboard.press('Enter')
-      await expect(page).toHaveURL(/\/components$/)
+      await expect(page).toHaveURL(/\/jobs$/)
       await expect(page.locator('#main-content')).toBeFocused()
-      await expect(page).toHaveTitle(/Components · /)
-
-      // Dropdown demo: open with Enter, close with Escape, focus returns to the trigger.
-      await tabTo(
-        page,
-        page.getByRole('link', { name: 'Dropdown', exact: true }),
-      )
-      await page.keyboard.press('Enter')
-      await expect(page).toHaveURL(/\/components\/dropdown$/)
-
-      const trigger = page.getByRole('button', { name: 'Actions' })
-      await tabTo(page, trigger)
-      await page.keyboard.press('Enter')
-      await expect(trigger).toHaveAttribute('aria-expanded', 'true')
-
-      await page.keyboard.press('Escape')
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false')
-      await expect(trigger).toBeFocused()
+      await expect(page).toHaveTitle(JOBS_TITLE)
     })
   })
 })

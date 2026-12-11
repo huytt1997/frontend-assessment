@@ -4,10 +4,10 @@ These pages describe how to use the kit. Start with the [project README](../READ
 
 ## Architecture and infrastructure
 
-- [App structure](app-structure.md): routes, layouts, providers, error handling, the showcase convention and the end-to-end setup.
+- [App structure](app-structure.md): routes, layouts, providers, error handling and the end-to-end setup.
 - [API layer](api.md): environment config, the typed fetch client, typed errors and the TanStack Query client.
 - [Docker](docker.md): the production image, Compose, the nginx SPA fallback and the build-time configuration limitation.
-- [Lazy loading](lazy-loading.md): code-split demos, `LazySection` with retry, and the current main-bundle chunk size.
+- [Lazy loading](lazy-loading.md): `LazySection` with retry, and the current main-bundle chunk size.
 - [Accessibility](accessibility.md): focus management, keyboard support and the route announcement pattern.
 
 ## Hooks, utilities and forms
@@ -16,6 +16,10 @@ These pages describe how to use the kit. Start with the [project README](../READ
 - [Utilities](utilities.md): formatting, file helpers, data helpers and the `cn` class-name helper.
 - [Forms](forms.md): React Hook Form with Zod, and the form controls it uses.
 - [Keyboard shortcuts](shortcuts.md): the `useHotkeys` hook, the shortcuts registry and the help dialog.
+
+## Pages
+
+- [Catalog](catalog.md): the product grid at `/`, with search in `?q=`, infinite scroll, virtualization and lazy images.
 
 ## Components
 

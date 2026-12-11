@@ -1,16 +1,16 @@
 # API layer
 
-Environment config, a typed `fetch` client, typed errors and a TanStack Query client, all under `src/config/` and `src/api/`. The demo service reads a static fixture from `public/mock-api/`, so dev, `vite preview`, Docker and e2e need no real backend. UI code never calls `fetch` directly: it uses a hook built on `apiClient`.
+Environment config, a typed `fetch` client, typed errors and a TanStack Query client, all under `src/config/` and `src/api/`. Requests go to the backend at `VITE_API_BASE_URL` (default `http://localhost:8000`).
 
 ## Configuration
 
 Copy `.env.example` to `.env.local` and change what you need. Only `VITE_*` variables reach the browser, and every value is public, so never put a secret in one.
 
-| Variable              | Default             | Meaning                                                                                                     |
-| --------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`   | `/mock-api`         | An absolute `http(s)` URL, or a same-origin path starting with `/`. Protocol-relative `//host` is rejected. |
-| `VITE_API_TIMEOUT_MS` | `10000`             | Positive whole number of milliseconds before a request times out.                                           |
-| `VITE_APP_NAME`       | `React Starter Kit` | Non-empty display name.                                                                                     |
+| Variable              | Default                   | Meaning                                                                                                     |
+| --------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`   | `http://localhost:8000`   | An absolute `http(s)` URL, or a same-origin path starting with `/`. Protocol-relative `//host` is rejected. |
+| `VITE_API_TIMEOUT_MS` | `10000`                   | Positive whole number of milliseconds before a request times out.                                           |
+| `VITE_APP_NAME`       | `Phiro Furniture Catalog` | Non-empty display name.                                                                                     |
 
 `src/config/env.ts` parses `import.meta.env` on first use (`getEnv()`), not at import time. An invalid value throws `EnvConfigError`, whose `issues` array names each variable and rule but never the submitted value. The app can therefore render the configuration error rather than crash while modules load.
 
@@ -33,7 +33,7 @@ For a different base URL or timeout, `createApiClient({ baseUrl, timeoutMs, fetc
 
 ## Adding a service and a query hook
 
-Copy the demo pattern in `src/api/demo/`:
+Follow this pattern for each backend resource:
 
 1. `types.ts`: a Zod schema for the response and `z.infer` of it.
 2. `fetchX.ts`: a function that calls `apiClient.get(path, schema, { signal })`.

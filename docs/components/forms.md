@@ -2,7 +2,7 @@
 
 Six form controls under `src/components/ui/<Name>/`, plus a shared `Field` building block. Each folder has a component file, its tests and an `index.ts` with named exports. Import from the folder, for example `import { Input } from '@/components/ui/Input'`.
 
-Every control renders a native element (`input`, `textarea`, `select`, `input[type=checkbox]`, `input[type=radio]`, `input[type=search]`), so keyboard behaviour, form submission and `react-hook-form` `register()` work without extra wiring. The showcase demos under `src/pages/showcase/demos/` (`InputDemo`, `ChoiceFieldsDemo`, `SearchInputDemo`) are deletable examples for these components.
+Every control renders a native element (`input`, `textarea`, `select`, `input[type=checkbox]`, `input[type=radio]`, `input[type=search]`), so keyboard behaviour, form submission and `react-hook-form` `register()` work without extra wiring.
 
 ## Shared contract
 

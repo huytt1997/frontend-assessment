@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '@/providers/AppProviders'
@@ -20,27 +20,44 @@ function renderAt(path: string) {
 }
 
 describe('pages', () => {
-  it('home renders in layout with active nav', async () => {
-    renderAt('/')
-
+  it('renders each Phiro route', async () => {
+    const catalog = renderAt('/')
     expect(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'React Starter Kit',
-      }),
+      await screen.findByRole('heading', { level: 1, name: 'Catalog' }),
     ).toBeInTheDocument()
+    catalog.unmount()
 
-    const nav = screen.getByRole('navigation', { name: 'Main' })
-    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    const jobs = renderAt('/jobs')
     expect(
-      within(nav).getByRole('link', { name: 'Components' }),
-    ).not.toHaveAttribute('aria-current')
-    expect(
-      within(nav).getByRole('link', { name: 'Data example' }),
+      await screen.findByRole('heading', { level: 1, name: 'Jobs' }),
     ).toBeInTheDocument()
+    jobs.unmount()
+
+    renderAt('/products/ast_00001')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /ast_00001/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('old showcase and unknown routes render Not Found', async () => {
+    const oldAndUnknownPaths = [
+      '/components',
+      '/components/button',
+      '/examples/data',
+      '/examples/form',
+      '/no-such-page',
+    ]
+    for (const path of oldAndUnknownPaths) {
+      const { unmount } = renderAt(path)
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Page not found',
+        }),
+      ).toBeInTheDocument()
+      unmount()
+    }
   })
 
   it('unknown route renders not found', async () => {
@@ -98,48 +115,5 @@ describe('pages', () => {
         message: 'boom',
       },
     )
-  })
-})
-
-describe('showcase', () => {
-  it('showcase index and demo routes', async () => {
-    const index = renderAt('/components')
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Components' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Button' })).toHaveAttribute(
-      'href',
-      '/components/button',
-    )
-    index.unmount()
-
-    const demo = renderAt('/components/button')
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Button' }),
-    ).toBeInTheDocument()
-    expect(
-      await screen.findByRole('heading', { level: 2, name: 'Variants' }),
-    ).toBeInTheDocument()
-    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
-    expect(
-      within(crumbs).getByRole('link', { name: 'Components' }),
-    ).toHaveAttribute('href', '/components')
-    demo.unmount()
-
-    renderAt('/components/nope')
-
-    expect(
-      await screen.findByRole('heading', { level: 2, name: 'Demo not found' }),
-    ).toBeInTheDocument()
-  })
-
-  // Moving straight from one demo to another must show the new demo.
-  it('switching between demos shows the new demo', async () => {
-    const { router } = renderAt('/components/button')
-    await screen.findByRole('heading', { level: 2, name: 'Variants' })
-    await act(() => router.navigate('/components/input'))
-    await screen.findByRole('heading', { level: 2, name: 'Text input states' })
   })
 })

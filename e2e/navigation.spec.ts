@@ -1,70 +1,91 @@
 import { expect, test } from '@playwright/test'
 import { collectConsoleErrors } from './consoleErrors'
+import {
+  E2E_API_BASE,
+  installMockBackend,
+  type MockBackend,
+} from './support/mockBackend'
 
 // Served by `pnpm preview` (see playwright.config.ts); the e2e suite runs against the production build.
 test.describe('navigation', () => {
   let consoleErrors: string[] = []
+  let mock: MockBackend
 
-  test.beforeEach(({ page }) => {
+  test.beforeEach(async ({ page }) => {
     consoleErrors = collectConsoleErrors(page)
+    mock = await installMockBackend(page)
   })
 
   test.afterEach(() => {
     expect(consoleErrors).toEqual([])
+    expect(mock.unhandled).toEqual([])
   })
 
-  test('navigates between pages', async ({ page }) => {
+  test('navigates between Catalog and Jobs', async ({ page }) => {
     await page.goto('/')
     const mainNav = page.getByRole('navigation', { name: 'Main' })
 
-    await mainNav.getByRole('link', { name: 'Components' }).click()
-    await expect(page).toHaveURL(/\/components$/)
-    await page.getByRole('link', { name: 'Button', exact: true }).click()
-
-    await expect(page).toHaveURL(/\/components\/button$/)
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Button' }),
+      page.getByRole('banner').getByText('Phiro Furniture Catalog', {
+        exact: true,
+      }),
     ).toBeVisible()
+    await expect(mainNav.getByRole('link')).toHaveCount(2)
     await expect(
-      page
-        .getByRole('navigation', { name: 'Breadcrumb' })
-        .getByRole('link', { name: 'Components' }),
+      mainNav.getByRole('link', { name: 'Catalog' }),
+    ).toHaveAttribute('aria-current', 'page')
+
+    await mainNav.getByRole('link', { name: 'Jobs' }).click()
+
+    await expect(page).toHaveURL(/\/jobs$/)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Jobs' }),
+    ).toBeVisible()
+    await expect(mainNav.getByRole('link', { name: 'Jobs' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(
+      mainNav.getByRole('link', { name: 'Catalog' }),
+    ).not.toHaveAttribute('aria-current')
+  })
+
+  test('deep routes survive reload @touch', async ({ page }) => {
+    await page.goto('/jobs')
+    await page.reload()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Jobs' }),
+    ).toBeVisible()
+
+    await page.goto('/products/ast_00001')
+    await page.reload()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Product ast_00001' }),
     ).toBeVisible()
   })
 
-  test('deep routes survive reload', async ({ page }) => {
-    await page.goto('/components/button')
-    await page.reload()
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Button' }),
-    ).toBeVisible()
-
-    await page.goto('/examples/data')
-    await page.reload()
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Data example' }),
-    ).toBeVisible()
-    await expect(
-      page.getByRole('heading', { level: 3, name: 'Ada Example' }),
-    ).toBeVisible()
-  })
-
-  test('unknown route shows not found', async ({ page }) => {
+  test('unknown route shows not found @touch', async ({ page }) => {
     await page.goto('/no-such-page')
 
     await expect(
       page.getByRole('heading', { level: 1, name: 'Page not found' }),
     ).toBeVisible()
   })
+})
 
-  test('data example loads fixture', async ({ page }) => {
-    await page.goto('/examples/data')
+// This test makes an unmocked call on purpose, and Chromium logs that 404 as a console error,
+// so it does not use the console-error collector.
+test.describe('mock backend', () => {
+  test('mock backend rejects unknown API calls', async ({ page }) => {
+    const mock = await installMockBackend(page)
+    await page.goto('/')
 
-    await expect(
-      page.getByRole('heading', { level: 3, name: 'Ada Example' }),
-    ).toBeVisible()
-    await expect(
-      page.getByRole('heading', { level: 3, name: 'Grace Sample' }),
-    ).toBeVisible()
+    const status = await page.evaluate(
+      async (url) => (await fetch(url)).status,
+      `${E2E_API_BASE}/api/nope`,
+    )
+
+    expect(status).toBe(404)
+    expect(mock.unhandled).toEqual(['GET /api/nope'])
   })
 })

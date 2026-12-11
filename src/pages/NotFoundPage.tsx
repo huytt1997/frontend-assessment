@@ -10,7 +10,7 @@ export function NotFoundPage() {
         title="Page not found"
         description="The address you opened does not match a page in this app."
       />
-      <Link to={paths.home} className="text-primary underline">
+      <Link to={paths.catalog} className="text-primary underline">
         Back to home
       </Link>
     </Container>

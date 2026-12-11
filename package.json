@@ -22,6 +22,8 @@
     "docker:smoke": "bash scripts/docker-smoke.sh"
   },
   "dependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
     "@hookform/resolvers": "^7.0.12",
     "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.89.0",

@@ -3,9 +3,9 @@ import { z } from 'zod'
 // Runtime trust boundary (data-integrity §1): import.meta.env is validated before use.
 // Every VITE_* value ships to the browser (security §3, D5), so none may be a secret.
 
-export const DEFAULT_API_BASE_URL = '/mock-api'
+export const DEFAULT_API_BASE_URL = 'http://localhost:8000'
 export const DEFAULT_API_TIMEOUT_MS = 10000
-export const DEFAULT_APP_NAME = 'React Starter Kit'
+export const DEFAULT_APP_NAME = 'Phiro Furniture Catalog'
 
 export type AppEnv = {
   apiBaseUrl: string

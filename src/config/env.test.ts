@@ -2,14 +2,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parseEnv } from './env'
 
 const DEFAULT_ENV = {
-  apiBaseUrl: '/mock-api',
+  apiBaseUrl: 'http://localhost:8000',
   apiTimeoutMs: 10000,
-  appName: 'React Starter Kit',
+  appName: 'Phiro Furniture Catalog',
 }
 
 describe('parseEnv', () => {
   it('applies defaults', () => {
     expect(parseEnv({})).toEqual({ ok: true, env: DEFAULT_ENV })
+  })
+
+  it('defaults to the local Phiro backend', () => {
+    const result = parseEnv({})
+
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.env.apiBaseUrl).toBe('http://localhost:8000')
+    expect(result.env.appName).toBe('Phiro Furniture Catalog')
   })
 
   it('parses overrides', () => {

@@ -18,9 +18,9 @@ vi.mock('./App', async (importOriginal) => {
 })
 
 const VALID_ENV: AppEnv = {
-  apiBaseUrl: '/mock-api',
+  apiBaseUrl: 'http://localhost:8000',
   apiTimeoutMs: 10000,
-  appName: 'React Starter Kit',
+  appName: 'Phiro Furniture Catalog',
 }
 
 describe('Root', () => {
@@ -51,7 +51,7 @@ describe('Root', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'React Starter Kit',
+        name: 'Catalog',
       }),
     ).toBeInTheDocument()
   })
@@ -73,7 +73,7 @@ describe('Root', () => {
     expect(
       await screen.findByRole('heading', {
         level: 1,
-        name: 'React Starter Kit',
+        name: 'Catalog',
       }),
     ).toBeInTheDocument()
   })

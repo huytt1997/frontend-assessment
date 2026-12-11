@@ -1,10 +1,10 @@
-# frontend-assessment: React and TypeScript starter kit
+# frontend-assessment: Phiro Furniture Catalog
 
 ## Overview
 
-This is a reusable foundation for a React and TypeScript single-page app. Clone it before a timed frontend assessment so the time goes into the business features rather than the setup.
+The Phiro Furniture Catalog is a single-page React and TypeScript app for an international furniture business. It has three pages: a product catalog, a product detail page with a 360-degree viewer, and a job status page.
 
-It is a preparation project, not an assessment solution. It contains no business logic and no backend. It has a small set of demo pages, each of which can be deleted, and a library of UI components, hooks, utilities and infrastructure that a new app can reuse. The data it shows comes from a static JSON fixture in `public/mock-api/`, so it runs with no network.
+The app has no backend of its own and no persistent store. It calls the Phiro mock backend at `VITE_API_BASE_URL` (default `http://localhost:8000`). The UI components, hooks and utilities under `src/` serve the three pages.
 
 What it covers:
 
@@ -37,7 +37,7 @@ For what was prepared in advance, what is partial and the known limitations, rea
 
 ## Folder structure
 
-The source is a flat `src/` folder. This is a deliberate choice for a starter kit (see `.claude/README.md`, decision D13).
+The source is a flat `src/` folder. This is a deliberate choice for a simple monolith (see `.claude/README.md`, decision D13).
 
 ```
 .
@@ -46,7 +46,7 @@ The source is a flat `src/` folder. This is a deliberate choice for a starter ki
 │   ├── Root.tsx              # environment check, then the app-level error boundary
 │   ├── App.tsx               # AppProviders around RouterProvider
 │   ├── index.css            # Tailwind v4 theme tokens (@theme block)
-│   ├── api/                  # fetch client, URL building, errors, QueryClient, demo service
+│   ├── api/                  # fetch client, URL building, errors, QueryClient
 │   ├── config/               # env.ts: Zod-validated VITE_* environment
 │   ├── components/
 │   │   ├── ui/<Name>/        # one folder per reusable component, with index.ts
@@ -56,14 +56,14 @@ The source is a flat `src/` folder. This is a deliberate choice for a starter ki
 │   │   └── shortcuts/        # shortcuts provider and help dialog
 │   ├── hooks/                # reusable hooks, each with a test file
 │   ├── lib/                  # cn, assertNever, and format/, file/, data/, hotkeys/
-│   ├── pages/                # HomePage, NotFoundPage, examples/, showcase/ (demo content)
+│   ├── pages/                # CatalogPage, ProductDetailPage, JobsPage, NotFoundPage
 │   ├── providers/            # AppProviders
 │   ├── routes/               # paths.ts, navItems.ts, routes.tsx, router.tsx
 │   ├── test/                 # Vitest setup and the test render helper
 │   └── types/                # shared UI types
 ├── e2e/                      # Playwright specs
 ├── docs/                     # usage documentation (index: docs/README.md)
-├── public/                   # static files, including mock-api/ and demo-images/
+├── public/                   # static files (favicon.svg)
 ├── docker/                   # nginx.conf
 ├── scripts/                  # docker-smoke.sh, check-docs.sh
 ├── Dockerfile
@@ -129,7 +129,7 @@ pnpm lint && pnpm format:check && pnpm build && pnpm test:run
 
 ## Docker
 
-The image has two stages. A Node 24 stage builds the Vite output, and a minimal nginx stage serves it. nginx falls back to `index.html` for unknown paths, so a deep link such as `/examples/data` loads on a direct visit or a refresh.
+The image has two stages. A Node 24 stage builds the Vite output, and a minimal nginx stage serves it. nginx falls back to `index.html` for unknown paths, so a deep link such as `/jobs` loads on a direct visit or a refresh.
 
 All commands run from the repo root and need a running Docker daemon.
 
@@ -156,29 +156,21 @@ APP_PORT=9090 pnpm docker:up   # use another host port
   - [API layer](docs/api.md), [app structure](docs/app-structure.md), [lazy loading](docs/lazy-loading.md), [accessibility](docs/accessibility.md), [Docker](docs/docker.md).
 - The full index is in [docs/README.md](docs/README.md).
 
-### The showcase convention
+### Adding a page
 
-`/components` lists every reusable component, and each entry opens a demo. Each demo is one file, `src/pages/showcase/demos/<Name>Demo.tsx`, with a default-exported component. The registry finds the files with `import.meta.glob` and derives the route from the file name: `ConfirmDialogDemo.tsx` is served at `/components/confirm-dialog`. Each demo loads on demand. A demo that fails to load shows an error with Retry, and the rest of the page keeps working.
-
-Every demo is deletable. Demos that need a provider wrap themselves in it.
-
-### Starting a new app
-
-1. Delete `src/pages/showcase/`, `src/pages/examples/`, `src/api/demo/` and `public/mock-api/`. Remove their routes from `src/routes/routes.tsx` and their tests and e2e specs (`e2e/form.spec.ts`, `e2e/lazy-loading.spec.ts`, `e2e/shortcuts.spec.ts` and so on). Keep the components: they are the reusable part.
-2. Replace `src/pages/HomePage.tsx` with your start page, and update `navItems` in `src/routes/navItems.ts`.
-3. Add each page: a `paths` entry in `src/routes/paths.ts`, a child route in `src/routes/routes.tsx`, and a test. The steps are in [docs/app-structure.md](docs/app-structure.md).
-4. Point the API client at your service (see Configuration below).
-5. Run the fast gate, then `pnpm test:e2e`.
+1. Add an entry to `paths` in `src/routes/paths.ts`, and a child route in `src/routes/routes.tsx`.
+2. Add the page component under `src/pages/`, with a test beside it.
+3. Run the fast gate, then `pnpm test:e2e`.
 
 ## Configuration
 
 Copy `.env.example` to `.env.local` to override the defaults. `.env*` files are git-ignored, except `.env.example`.
 
-| Variable              | Default             | Meaning                                                             |
-| --------------------- | ------------------- | ------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`   | `/mock-api`         | Absolute `http(s)` URL, or a same-origin path that starts with `/`. |
-| `VITE_API_TIMEOUT_MS` | `10000`             | Positive whole number of milliseconds before a request times out.   |
-| `VITE_APP_NAME`       | `React Starter Kit` | Shown in the header and the document title.                         |
+| Variable              | Default                   | Meaning                                                             |
+| --------------------- | ------------------------- | ------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`   | `http://localhost:8000`   | Absolute `http(s)` URL, or a same-origin path that starts with `/`. |
+| `VITE_API_TIMEOUT_MS` | `10000`                   | Positive whole number of milliseconds before a request times out.   |
+| `VITE_APP_NAME`       | `Phiro Furniture Catalog` | Shown in the header and the document title.                         |
 
 Rules:
 

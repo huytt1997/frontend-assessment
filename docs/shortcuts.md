@@ -4,8 +4,6 @@ The kit has two layers: `useHotkeys` for a single component that needs raw hotke
 shortcuts registry (`ShortcutsProvider` and `useShortcuts`) for app-wide shortcuts that show up
 in the help dialog. Press `?` on any page to open **Keyboard shortcuts**.
 
-Live example: `/components/shortcuts` (`src/pages/showcase/demos/ShortcutsDemo.tsx`, deletable).
-
 ## Combos
 
 A combo is modifiers and one key joined by `+`, matched case-insensitively:
@@ -59,4 +57,4 @@ To use raw hotkeys without the registry (no help dialog entry), call `useHotkeys
 
 ## Testing
 
-Unit tests cover parsing, matching, the hook and the registry. The Playwright spec `e2e/shortcuts.spec.ts` covers `?` opening help, the demo shortcut, and typing `?` in a text field doing nothing.
+Unit tests cover parsing, matching, the hook and the registry.

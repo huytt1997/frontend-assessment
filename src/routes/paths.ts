@@ -1,12 +1,10 @@
 // Single source of truth for application URLs. Link targets and route definitions both use these.
 export const paths = {
-  home: '/',
-  components: '/components',
-  componentDemo: '/components/:demoId',
-  dataExample: '/examples/data',
-  formExample: '/examples/form',
+  catalog: '/',
+  product: '/products/:productId',
+  jobs: '/jobs',
 } as const
 
-export function demoPath(id: string): string {
-  return `${paths.components}/${encodeURIComponent(id)}`
+export function productPath(id: string): string {
+  return `/products/${encodeURIComponent(id)}`
 }

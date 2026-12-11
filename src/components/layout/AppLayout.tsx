@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router'
+import { Outlet, ScrollRestoration } from 'react-router'
 import { getEnv } from '@/config/env'
 import { Container } from '@/components/ui/Container'
 import { MainNav } from './MainNav'
@@ -15,7 +15,9 @@ export function AppLayout() {
       <SkipLink />
       <header className="border-b border-border">
         <Container className="flex flex-wrap items-center justify-between gap-4 py-4">
-          <p className="text-lg font-semibold text-foreground">{appName}</p>
+          <p className="font-display text-xl font-semibold text-foreground">
+            {appName}
+          </p>
           <MainNav />
           <MobileNav />
         </Container>
@@ -29,9 +31,10 @@ export function AppLayout() {
       >
         <Outlet />
       </Container>
+      <ScrollRestoration />
       <footer className="border-t border-border">
         <Container className="py-4 text-sm text-muted-foreground">
-          Starter kit for a React and TypeScript single-page app.
+          © {appName}
         </Container>
       </footer>
     </div>

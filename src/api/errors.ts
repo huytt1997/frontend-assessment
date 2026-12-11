@@ -2,13 +2,20 @@
 export type ApiErrorKind =
   'http' | 'timeout' | 'aborted' | 'network' | 'invalid-response'
 
-export type ApiErrorInit = { status?: number }
+// `code` is the backend's machine-readable error code; `retryAfterMs` is set from a Retry-After header.
+export type ApiErrorInit = {
+  status?: number
+  code?: string
+  retryAfterMs?: number
+}
 
 // The message is safe to show or log: it never carries response bodies, headers or submitted values.
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
   readonly status?: number
   readonly url: string
+  readonly code?: string
+  readonly retryAfterMs?: number
 
   constructor(
     kind: ApiErrorKind,
@@ -21,6 +28,8 @@ export class ApiError extends Error {
     this.kind = kind
     this.url = url
     this.status = init.status
+    this.code = init.code
+    this.retryAfterMs = init.retryAfterMs
   }
 }
 

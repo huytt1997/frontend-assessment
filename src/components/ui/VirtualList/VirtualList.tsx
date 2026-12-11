@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type UIEvent } from 'react'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { cn } from '@/lib/cn'
-import { getVirtualRange } from './getVirtualRange'
+import { getVirtualRange } from '@/lib/getVirtualRange'
 
 // Rows rendered above and below the viewport so fast scrolling rarely shows a gap.
 const DEFAULT_OVERSCAN = 5

@@ -3,18 +3,43 @@ import { ApiError } from './errors'
 
 // Runtime validation of API responses (data-integrity §1). Failures become ApiError values,
 // never uncaught exceptions, and messages never echo the body (security §2).
-const ERROR_BODY_SCHEMA = z.object({ message: z.string() })
+// The backend sends {"error":{"code","message"}}; the legacy {"message"} shape is still accepted.
+const BACKEND_ERROR_SCHEMA = z.object({
+  error: z.object({ code: z.string(), message: z.string() }),
+})
+const LEGACY_ERROR_SCHEMA = z.object({ message: z.string() })
+const MILLISECONDS_PER_SECOND = 1000
+const WHOLE_SECONDS_PATTERN = /^\d+$/
 
 export function httpError(
   response: Response,
   url: string,
   text: string,
 ): ApiError {
-  const parsed = ERROR_BODY_SCHEMA.safeParse(parseJsonOrUndefined(text))
-  const message = parsed.success
-    ? parsed.data.message
+  const json = parseJsonOrUndefined(text)
+  const backend = BACKEND_ERROR_SCHEMA.safeParse(json)
+  const legacy = LEGACY_ERROR_SCHEMA.safeParse(json)
+  const retryAfterMs = parseRetryAfterMs(response.headers.get('Retry-After'))
+  if (backend.success) {
+    return new ApiError('http', url, backend.data.error.message, {
+      status: response.status,
+      code: backend.data.error.code,
+      retryAfterMs,
+    })
+  }
+  const message = legacy.success
+    ? legacy.data.message
     : response.statusText || `HTTP ${response.status}`
-  return new ApiError('http', url, message, { status: response.status })
+  return new ApiError('http', url, message, {
+    status: response.status,
+    retryAfterMs,
+  })
+}
+
+// Retry-After is delay-seconds here; HTTP-date values and junk are ignored.
+function parseRetryAfterMs(value: string | null): number | undefined {
+  if (value === null || !WHOLE_SECONDS_PATTERN.test(value)) return undefined
+  return Number(value) * MILLISECONDS_PER_SECOND
 }
 
 // An empty body parses as undefined, so z.undefined() accepts 204 No Content.

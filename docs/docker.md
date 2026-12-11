@@ -1,6 +1,6 @@
 # Docker
 
-The app ships as a production image: a Node 24 build stage produces the Vite `dist/` output, and a minimal nginx 1.29 stage serves it. nginx falls back to `index.html` for unknown paths, so a deep route such as `/examples/data` still loads on a direct visit or a refresh. For the app's routes see [app-structure.md](app-structure.md).
+The app ships as a production image: a Node 24 build stage produces the Vite `dist/` output, and a minimal nginx 1.29 stage serves it. nginx falls back to `index.html` for unknown paths, so a deep route such as `/jobs` still loads on a direct visit or a refresh. For the app's routes see [app-structure.md](app-structure.md).
 
 Files: `Dockerfile`, `docker-compose.yml`, `docker/nginx.conf`, `.dockerignore`, `scripts/docker-smoke.sh`.
 
@@ -33,11 +33,11 @@ VITE_APP_NAME="My App" pnpm docker:up
 
 Compose reads these variables from the shell or from a Compose `.env` file for interpolation only. Their defaults match `.env.example`:
 
-| Variable              | Default             |
-| --------------------- | ------------------- |
-| `VITE_API_BASE_URL`   | `/mock-api`         |
-| `VITE_API_TIMEOUT_MS` | `10000`             |
-| `VITE_APP_NAME`       | `React Starter Kit` |
+| Variable              | Default                   |
+| --------------------- | ------------------------- |
+| `VITE_API_BASE_URL`   | `http://localhost:8000`   |
+| `VITE_API_TIMEOUT_MS` | `10000`                   |
+| `VITE_APP_NAME`       | `Phiro Furniture Catalog` |
 
 Build args are visible in `docker history`. Never put a secret in a `VITE_*` value: every one of them ships to the browser (security §3). The build context excludes `.env*` files (except `.env.example`), so a local `.env.local` is never copied into the image.
 
@@ -51,11 +51,10 @@ The image has a `HEALTHCHECK` that requests `/` every 10 seconds. Check it with 
 
 1. Runs `docker compose up -d --build`.
 2. Polls `http://localhost:${APP_PORT}/` until it responds, for up to `SMOKE_MAX_ATTEMPTS` (default 30) attempts, one per second.
-3. Checks that `/`, `/components/button`, `/examples/data` and `/does-not-exist` each return HTTP 200 with the SPA shell (`<div id="root">`).
+3. Checks that `/`, `/products/ast_00001`, `/jobs` and `/does-not-exist` each return HTTP 200 with the SPA shell (`<div id="root">`).
 4. Checks that `/` sends `Cache-Control: no-cache`.
-5. Checks that `/mock-api/users.json` returns 200 with a JSON content type and a valid JSON body.
-6. Checks that the first `/assets/*.js` bundle referenced by `index.html` returns `Cache-Control` containing `immutable`.
-7. Waits for the container health to report `healthy`.
+5. Checks that the first `/assets/*.js` bundle referenced by `index.html` returns `Cache-Control` containing `immutable`.
+6. Waits for the container health to report `healthy`.
 
 A cleanup trap runs `docker compose down --remove-orphans` on every exit, including failures. If the stack does not come up, the script prints the last 50 log lines.
 

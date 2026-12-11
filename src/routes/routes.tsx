@@ -1,27 +1,23 @@
 import type { RouteObject } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
-import { RouteErrorPage } from '@/pages/RouteErrorPage'
-import { HomePage } from '@/pages/HomePage'
+import { CatalogPage } from '@/pages/CatalogPage'
+import { JobsPage } from '@/pages/JobsPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { DataExamplePage } from '@/pages/examples/DataExamplePage'
-import { FormExamplePage } from '@/pages/examples/FormExamplePage'
-import { ShowcaseDemoPage } from '@/pages/showcase/ShowcaseDemoPage'
-import { ShowcaseIndexPage } from '@/pages/showcase/ShowcaseIndexPage'
+import { ProductDetailPage } from '@/pages/ProductDetailPage'
+import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import { paths } from './paths'
 
 // Every page renders inside AppLayout (header, nav, main, footer).
 // A page that throws renders RouteErrorPage instead of a blank screen.
 export const routes: RouteObject[] = [
   {
-    path: paths.home,
+    path: paths.catalog,
     element: <AppLayout />,
     errorElement: <RouteErrorPage />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: paths.components, element: <ShowcaseIndexPage /> },
-      { path: paths.componentDemo, element: <ShowcaseDemoPage /> },
-      { path: paths.dataExample, element: <DataExamplePage /> },
-      { path: paths.formExample, element: <FormExamplePage /> },
+      { index: true, element: <CatalogPage /> },
+      { path: paths.product, element: <ProductDetailPage /> },
+      { path: paths.jobs, element: <JobsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
