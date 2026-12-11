@@ -33,7 +33,7 @@ README_HEADINGS=(
   "## Scripts"
   "## Testing"
   "## Docker"
-  "## Using the kit"
+  "## Pages and features"
   "## Configuration"
 )
 if [ ! -f README.md ]; then

@@ -3,12 +3,17 @@ import { collectConsoleErrors } from './consoleErrors'
 import { installMockBackend, type MockBackend } from './support/mockBackend'
 import { installFrameMock } from './support/mockFrames'
 import { installJobMock, type JobMock } from './support/mockJobs'
+import {
+  installJobStatusMock,
+  type JobStatusMock,
+} from './support/mockJobStatus'
 
 // Mock fixture: ast_00150 is the newest asset, on the first catalog page: "Ash chair 0150".
 const NEWEST_ID = 'ast_00150'
 const NEWEST_NAME = 'Ash chair 0150'
 const BUTTON_NAME = 'Create 360° Product View'
 const STORAGE_KEY = 'phiro.trackedJobs'
+const CREATED_JOB_ID = 'job_1'
 const ACCEPTED_TEXT = 'Request accepted. Job job_1 is queued.'
 const RETRY_AFTER_SECONDS = 5
 const SLOW_MS = 1000
@@ -31,12 +36,16 @@ test.describe('create a 360 product view job', () => {
   let consoleErrors: string[] = []
   let backend: MockBackend
   let jobs: JobMock
+  let status: JobStatusMock
 
   test.beforeEach(async ({ page }) => {
     consoleErrors = collectConsoleErrors(page)
     backend = await installMockBackend(page)
     await installFrameMock(page)
     jobs = await installJobMock(page)
+    // The app opens a status stream for each accepted job, so the status routes must answer it.
+    status = await installJobStatusMock(page)
+    status.setJob(CREATED_JOB_ID, { status: 'queued', progress: 0 })
   })
 
   test.afterEach(() => {
@@ -107,7 +116,9 @@ test.describe('create a 360 product view job', () => {
     await page.getByRole('link', { name: 'View job status' }).click()
 
     await expect(page).toHaveURL('/jobs')
-    await expect(page.getByRole('heading', { name: 'Jobs' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Jobs' }),
+    ).toBeVisible()
   })
 
   test('create a job on a phone @touch', async ({ page }) => {

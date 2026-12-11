@@ -11,7 +11,7 @@ describe('resolveAssetUrl', () => {
   })
 
   it('resolves against the page origin when the API base is a relative path', () => {
-    expect(resolveAssetUrl('/img/assets/a.png', '/mock-api')).toBe(
+    expect(resolveAssetUrl('/img/assets/a.png', '/api')).toBe(
       `${window.location.origin}/img/assets/a.png`,
     )
   })

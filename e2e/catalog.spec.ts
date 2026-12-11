@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { collectConsoleErrors } from './consoleErrors'
 import { installMockBackend, type MockBackend } from './support/mockBackend'
+import { installFrameMock } from './support/mockFrames'
 
 // Mock fixture: 150 assets in pages of 48 (48, 96, 144, 150). See e2e/support/mockBackend.ts.
 const TOTAL_ASSETS = 150
@@ -31,10 +32,10 @@ const columnsFor = (width: number) => (width < 640 ? 2 : width < 1024 ? 3 : 6)
 test.describe('catalog', () => {
   let consoleErrors: string[] = []
   let mock: MockBackend
-
   test.beforeEach(async ({ page }) => {
     consoleErrors = collectConsoleErrors(page)
     mock = await installMockBackend(page)
+    await installFrameMock(page)
   })
 
   test.afterEach(() => {

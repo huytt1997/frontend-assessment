@@ -51,48 +51,6 @@ truncateText('Hello world', 8) // 'Hello w…'
 
 `DEFAULT_LOCALE` (`'en-US'`), `DEFAULT_CURRENCY` (`'USD'`), `INVALID_PLACEHOLDER` (`'—'`).
 
-## Files (`@/lib/file`)
-
-### `getFileExtension(name)`
-
-Returns the lowercase extension without its dot. Dotfiles (`'.gitignore'`), names with no dot, and names ending in a dot return `''`. Only the last extension counts (`'a.tar.gz'` gives `'gz'`).
-
-```ts
-getFileExtension('Photo.JPG') // 'jpg'
-```
-
-### `getFileType(input)`
-
-`input` is a `File`, an object `{ name, type? }`, or a string. A string is treated as a file name, so only its extension is used. Objects use their MIME type first, then fall back to the extension. The result is a `FileCategory`: `'image' | 'video' | 'audio' | 'pdf' | 'document' | 'spreadsheet' | 'archive' | 'text' | 'other'`.
-
-```ts
-getFileType({ name: 'data.bin', type: 'image/png' }) // 'image'
-getFileType('sheet.xlsx') // 'spreadsheet'
-```
-
-### `validateFile(file, rules)`
-
-`rules` is `{ maxSizeBytes?, acceptedTypes? }`. Entries in `acceptedTypes` can be an exact MIME type (`'image/png'`), a wildcard (`'image/*'`, which does not match `'imagex/foo'`), or an extension (`'.pdf'`). A missing or empty list accepts any type.
-
-Result: `{ ok: true }` or `{ ok: false, reason, message }`, where `reason` is `'empty' | 'invalid-type' | 'too-large'`. The checks run in that order. A size equal to `maxSizeBytes` is valid. The message for `too-large` uses `formatFileSize`.
-
-```ts
-validateFile(file, { maxSizeBytes: 5 * 1024 ** 2, acceptedTypes: ['image/*'] })
-```
-
-### `createObjectUrl(blob)` and `revokeObjectUrl(url)`
-
-Thin wrappers over `URL.createObjectURL` and `URL.revokeObjectURL`. `revokeObjectUrl` ignores anything that is not a `blob:` URL.
-
-### `downloadFile(source, filename)`
-
-Starts a browser download. A `Blob` gets a temporary object URL, which is revoked on the next macrotask after the click. A string is used as the URL as-is and is never revoked, so a caller-supplied `blob:` string stays the caller's responsibility.
-
-```ts
-downloadFile(new Blob(['a,b'], { type: 'text/csv' }), 'a.csv')
-downloadFile('https://example.com/y.pdf', 'y.pdf')
-```
-
 ## Collections (`@/lib/data`)
 
 ### `groupBy(items, getKey)`

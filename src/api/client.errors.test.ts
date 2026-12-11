@@ -28,7 +28,7 @@ function setup(
   const fetchMock = vi.fn(fetchImpl)
   vi.stubGlobal('fetch', fetchMock)
   const client = createApiClient({
-    baseUrl: '/mock-api',
+    baseUrl: '/api',
     timeoutMs: TIMEOUT_MS,
   })
   return { client, fetchMock }
@@ -52,7 +52,7 @@ describe('createApiClient errors', () => {
       kind: 'http',
       status: 409,
       message: 'Email already taken',
-      url: '/mock-api/users/1',
+      url: '/api/users/1',
     })
   })
 

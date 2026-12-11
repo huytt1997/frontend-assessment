@@ -4,7 +4,7 @@ Layout primitives, the page scaffold, and the empty and error states. Each lives
 
 Every prop that picks a class (`gap`, `align`, `justify`, `cols`, `size`) maps through a static lookup object, so Tailwind sees each class as a literal string. An unsupported value is a type error, not a silently missing class.
 
-`cn` does not resolve conflicting Tailwind utilities. Do not rely on `className` to override a prop's class (for example `className="flex-col"` on a `Flex` with `direction="row"`); use the prop instead.
+`cn` does not resolve conflicting Tailwind utilities. Do not rely on `className` to override a prop's class (for example `className="gap-8"` on a `Stack` with `gap={2}`); use the prop instead.
 
 ## Container
 
@@ -38,44 +38,7 @@ A vertical layout with a gap between children.
 </Stack>
 ```
 
-`Gap` is declared once in `Stack/types.ts` and re-exported from the Stack, Flex and Grid indexes.
-
-## Flex
-
-A row or column layout.
-
-| Prop        | Type                                        | Default | Notes                     |
-| ----------- | ------------------------------------------- | ------- | ------------------------- |
-| `direction` | `'row' \| 'column'`                         | `'row'` | `flex-row` or `flex-col`. |
-| `align`     | `'start' \| 'center' \| 'end' \| 'stretch'` | none    | `items-*`.                |
-| `justify`   | `'start' \| 'center' \| 'end' \| 'between'` | none    | `justify-*`.              |
-| `wrap`      | `boolean`                                   | `false` | Adds `flex-wrap`.         |
-| `gap`       | `Gap`                                       | `4`     | Same steps as Stack.      |
-| `as`        | `LayoutTag`                                 | `'div'` | Same tags as Stack.       |
-
-```tsx
-<Flex justify="between" align="center" wrap>
-  <span>Left</span>
-  <span>Right</span>
-</Flex>
-```
-
-## Grid
-
-A CSS grid. `cols` is a number applied at every width, or an object per breakpoint. A missing `base` means one column.
-
-| Prop   | Type                                                       | Default | Notes                                     |
-| ------ | ---------------------------------------------------------- | ------- | ----------------------------------------- |
-| `cols` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` or `{ base?, sm?, md?, lg? }` | `1`     | Each value is one of the same six counts. |
-| `gap`  | `Gap`                                                      | `4`     | Same steps as Stack.                      |
-| `as`   | `'div' \| 'section' \| 'ul' \| 'ol'`                       | `'div'` | Use `ul` or `ol` only with `li` children. |
-
-```tsx
-<Grid cols={{ base: 1, sm: 2, lg: 4 }} gap={3}>
-  <Card>One</Card>
-  <Card>Two</Card>
-</Grid>
-```
+`Gap` is declared once in `Stack/types.ts`.
 
 ## PageHeader
 
@@ -96,29 +59,6 @@ Use one PageHeader per page. Its wrapper is a `div`, so it adds no extra banner 
   description="Recent billing activity"
   actions={<Button size="sm">New invoice</Button>}
 />
-```
-
-## PageLayout
-
-The page scaffold: an optional header, an optional sidebar, and the content region.
-
-| Prop           | Type        | Default     | Notes                                      |
-| -------------- | ----------- | ----------- | ------------------------------------------ |
-| `header`       | `ReactNode` | none        | Usually a `PageHeader`.                    |
-| `sidebar`      | `ReactNode` | none        | Rendered in an `aside` only when provided. |
-| `sidebarLabel` | `string`    | `'Sidebar'` | The `aside`'s `aria-label`.                |
-| `children`     | `ReactNode` | required    | The content region.                        |
-
-Below `lg` the sidebar stacks above the content. From `lg` up it sits beside it, one part of four. PageLayout renders divs only; the app shell owns the single `main` landmark.
-
-```tsx
-<PageLayout
-  header={<PageHeader title="Projects" />}
-  sidebar={<ul>{/* section links */}</ul>}
-  sidebarLabel="Project sections"
->
-  <Card>Content</Card>
-</PageLayout>
 ```
 
 ## EmptyState
@@ -170,7 +110,6 @@ switch (state) {
     return (
       <Stack gap={3}>
         <Spinner label="Loading projects" />
-        <Skeleton shape="rect" />
       </Stack>
     )
   case 'error':
@@ -191,4 +130,4 @@ switch (state) {
 }
 ```
 
-`assertNever` (from `@/lib/assertNever`) makes a missing case a compile error. The Spinner announces loading through its `role="status"` region, and the Skeleton is hidden from assistive technology.
+`assertNever` (from `@/lib/assertNever`) makes a missing case a compile error. The Spinner announces loading through its `role="status"` region.

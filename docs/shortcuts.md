@@ -1,6 +1,6 @@
 # Keyboard shortcuts
 
-The kit has two layers: `useHotkeys` for a single component that needs raw hotkeys, and the
+The app has two layers: `useHotkeys` for a single component that needs raw hotkeys, and the
 shortcuts registry (`ShortcutsProvider` and `useShortcuts`) for app-wide shortcuts that show up
 in the help dialog. Press `?` on any page to open **Keyboard shortcuts**.
 

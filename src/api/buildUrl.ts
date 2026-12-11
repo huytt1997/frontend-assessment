@@ -5,7 +5,7 @@ export type QueryParams = Record<string, QueryValue | readonly QueryValue[]>
 const TRAILING_SLASHES = /\/+$/
 const LEADING_SLASHES = /^\/+/
 
-// Returns a string, not a URL object, so a relative base such as "/mock-api" works
+// Returns a string, not a URL object, so a relative base such as "/api" works
 // without an origin. Nullish values are omitted; arrays repeat the key.
 export function buildUrl(
   baseUrl: string,

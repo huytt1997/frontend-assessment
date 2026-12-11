@@ -21,7 +21,7 @@ function setup(
   fetchImpl: (url: string, init?: RequestInit) => Promise<Response>,
 ) {
   vi.stubGlobal('fetch', vi.fn(fetchImpl))
-  return createApiClient({ baseUrl: '/mock-api', timeoutMs: 1000 })
+  return createApiClient({ baseUrl: '/api', timeoutMs: 1000 })
 }
 
 describe('createApiClient backend errors', () => {

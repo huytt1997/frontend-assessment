@@ -1,6 +1,6 @@
 # frontend-assessment
 
-- Stack: Vite 8, React 19, TypeScript 6 (strict), Tailwind v4, React Router, TanStack Query, React Hook Form with Zod, Vitest and Testing Library. A single-page web app with no backend and no persistent store.
+- Stack: Vite 8, React 19, TypeScript 6 (strict), Tailwind v4, React Router, TanStack Query, Zod, Vitest and Testing Library, Playwright. A single-page web app that calls the Phiro mock backend (`VITE_API_BASE_URL`) from the browser. Its only persistent state is the tracked-job list in `localStorage` under `phiro.trackedJobs` (D-02, a disposable client cache).
 - Package manager: pnpm. Node 24, pinned in `.nvmrc`.
 - Layout: a simple monolith with a flat `src/` (entry `src/main.tsx`, root component `src/App.tsx`, theme tokens in `src/index.css`). Folders such as `lib/`, `types/` and `test/` hold shared code; the `@/` alias points at `src/`. The monolithic layout is decision D13 in `.claude/README.md`. Also `e2e/` (Playwright), `docs/` (usage docs, index in `docs/README.md`), `scripts/` and `docker/`.
 

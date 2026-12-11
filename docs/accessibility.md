@@ -1,25 +1,18 @@
 # Accessibility
 
-The kit targets the web: semantic HTML first, WAI-ARIA only where HTML has no element for the pattern, and full keyboard operation for anything a pointer user can do. This page lists the keyboard conventions every interactive component follows, the focus rules of the app shell, and how page titles work. Component details live in `docs/components/`.
+The app targets the web: semantic HTML first, WAI-ARIA only where HTML has no element for the pattern, and full keyboard operation for anything a pointer user can do. This page lists the keyboard conventions every interactive component follows, the focus rules of the app shell, and how page titles work. Component details live in `docs/components/`.
 
 ## Keyboard conventions
 
-| Component   | Keys                             | Behaviour                                                                                                                        |
-| ----------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Button      | Enter, Space                     | Native `<button>`: activates through the browser. Icon-only buttons need `aria-label`.                                           |
-| Modal       | Tab, Shift+Tab                   | Focus is trapped while open. Focus moves in on open and returns to the opener on close.                                          |
-| Modal       | Escape                           | Closes the dialog (see `docs/components/overlays.md`).                                                                           |
-| Dropdown    | Enter, Space, ArrowDown, ArrowUp | Trigger opens the menu and focuses the first or last enabled item.                                                               |
-| Dropdown    | ArrowDown, ArrowUp, Home, End    | Move focus through the menu items, wrapping at the ends.                                                                         |
-| Dropdown    | Escape                           | Closes the menu and returns focus to the trigger. Ignored while a Modal opened over the menu is open, so the Modal alone closes. |
-| Tabs        | ArrowLeft, ArrowRight            | Move focus and select the tab (automatic activation). Only the selected tab is in the Tab order.                                 |
-| Tabs        | Home, End                        | Select the first or last enabled tab.                                                                                            |
-| RadioGroup  | Tab, arrow keys                  | Tab enters the group. Arrow keys move and select, from the native radio inputs.                                                  |
-| SearchInput | Escape                           | Clears a non-empty value and keeps focus in the input. A Modal containing it stays open.                                         |
-| Pagination  | Tab, Enter, Space                | Numbered controls are buttons or links. Previous and Next are disabled at the ends.                                              |
-| MobileNav   | Enter, Space                     | The Menu button toggles the panel. Its `aria-expanded` reflects the state.                                                       |
-| MobileNav   | Escape                           | Closes the open panel and returns focus to the Menu button. Ignored while a Modal is open above it, so the Modal alone closes.   |
-| SkipLink    | Tab, then Enter                  | The first Tab stop on every page. Enter moves focus to `<main>`, past the header and nav.                                        |
+| Component   | Keys            | Behaviour                                                                                                                      |
+| ----------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Button      | Enter, Space    | Native `<button>`: activates through the browser. Icon-only buttons need `aria-label`.                                         |
+| Modal       | Tab, Shift+Tab  | Focus is trapped while open. Focus moves in on open and returns to the opener on close.                                        |
+| Modal       | Escape          | Closes the dialog (see `docs/components/overlays.md`).                                                                         |
+| SearchInput | Escape          | Clears a non-empty value and keeps focus in the input. A Modal containing it stays open.                                       |
+| MobileNav   | Enter, Space    | The Menu button toggles the panel. Its `aria-expanded` reflects the state.                                                     |
+| MobileNav   | Escape          | Closes the open panel and returns focus to the Menu button. Ignored while a Modal is open above it, so the Modal alone closes. |
+| SkipLink    | Tab, then Enter | The first Tab stop on every page. Enter moves focus to `<main>`, past the header and nav.                                      |
 
 A pointer click on a link in the mobile panel closes the panel. So does any route change, including browser back and forward.
 

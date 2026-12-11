@@ -12,6 +12,8 @@ READY_POLL_INTERVAL_SECONDS=1
 SPA_SHELL_MARKER='<div id="root">'
 IMMUTABLE_TOKEN='immutable'
 NO_CACHE_TOKEN='no-cache'
+EXPECTED_TITLE='Phiro Furniture Catalog'
+EXPECTED_API_BASE='http://localhost:8000'
 
 SCRATCH=""
 
@@ -92,6 +94,28 @@ check_hashed_asset_immutable() {
   echo "docker-smoke: ok GET ${asset} -> Cache-Control contains ${IMMUTABLE_TOKEN}"
 }
 
+# The served index.html must carry the app name in its <title>.
+check_app_title() {
+  local index_html
+  index_html="$(curl -fsS "${BASE_URL}/")" || fail "GET / could not connect to ${BASE_URL}"
+  grep -qF "<title>${EXPECTED_TITLE}</title>" <<< "$index_html" \
+    || fail "GET / <title> is not '${EXPECTED_TITLE}'"
+  echo "docker-smoke: ok GET / title is ${EXPECTED_TITLE}"
+}
+
+# The main module bundle (the <script type=module src> in index.html) must have the default API
+# base baked in at build time.
+check_api_base_baked() {
+  local index_html script_src bundle
+  index_html="$(curl -fsS "${BASE_URL}/")" || fail "GET / could not connect to ${BASE_URL}"
+  script_src="$(printf '%s' "$index_html" | grep -oE '<script[^>]*type="module"[^>]*src="[^"]+"' | grep -oE 'src="[^"]+"' | head -n 1 | sed -E 's/^src="//; s/"$//' || true)"
+  [[ -n "$script_src" ]] || fail "index.html has no module script"
+  bundle="$(curl -fsS "${BASE_URL}${script_src}")" || fail "GET ${script_src} could not connect to ${BASE_URL}"
+  grep -qF "$EXPECTED_API_BASE" <<< "$bundle" \
+    || fail "main bundle ${script_src} does not contain ${EXPECTED_API_BASE}"
+  echo "docker-smoke: ok main bundle ${script_src} contains ${EXPECTED_API_BASE}"
+}
+
 # The image HEALTHCHECK must report healthy, so 'docker compose ps' shows it.
 check_container_healthy() {
   local container health="" attempt
@@ -126,6 +150,8 @@ check_spa_route /jobs
 check_spa_route /does-not-exist
 check_index_not_cached_long_term
 check_hashed_asset_immutable
+check_app_title
+check_api_base_baked
 check_container_healthy
 
 echo "docker-smoke: PASS"

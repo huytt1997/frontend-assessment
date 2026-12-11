@@ -39,7 +39,7 @@ describe('pages', () => {
     ).toBeInTheDocument()
   })
 
-  it('old showcase and unknown routes render Not Found', async () => {
+  it('retired starter-kit and unknown routes render Not Found', async () => {
     const oldAndUnknownPaths = [
       '/components',
       '/components/button',

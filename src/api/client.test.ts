@@ -14,7 +14,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 function setup(response: Response = jsonResponse({ id: 1, name: 'Ada' })) {
   const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(response)
   vi.stubGlobal('fetch', fetchMock)
-  const client = createApiClient({ baseUrl: '/mock-api', timeoutMs: 1000 })
+  const client = createApiClient({ baseUrl: '/api', timeoutMs: 1000 })
   return { client, fetchMock }
 }
 
@@ -32,7 +32,7 @@ describe('createApiClient success path', () => {
     })
     expect(fetchMock).toHaveBeenCalledOnce()
     const [url, init] = fetchMock.mock.calls[0]
-    expect(url).toBe('/mock-api/users/1')
+    expect(url).toBe('/api/users/1')
     expect(init?.method).toBe('GET')
   })
 
@@ -41,7 +41,7 @@ describe('createApiClient success path', () => {
 
     await client.get('/users', userSchema, { query: { page: 2, q: 'a b' } })
 
-    expect(fetchMock.mock.calls[0][0]).toBe('/mock-api/users?page=2&q=a+b')
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/users?page=2&q=a+b')
   })
 
   it('sends json body', async () => {

@@ -1,187 +1,169 @@
-# frontend-assessment: Phiro Furniture Catalog
+# Phiro Furniture Catalog
 
 ## Overview
 
-The Phiro Furniture Catalog is a single-page React and TypeScript app for an international furniture business. It has three pages: a product catalog, a product detail page with a 360-degree viewer, and a job status page.
+A single-page web app for an international furniture business. It has three pages: a catalog of 10,000 products with search and infinite scroll, a product detail page with a 360-degree viewer (drag, keyboard, slider and buttons, plus zoom and pan) and a "Create 360° Product View" job button, and a job status page that tracks those jobs live and lets you cancel them.
 
-The app has no backend of its own and no persistent store. It calls the Phiro mock backend at `VITE_API_BASE_URL` (default `http://localhost:8000`). The UI components, hooks and utilities under `src/` serve the three pages.
-
-What it covers:
-
-- Multi-page routing, shared layout, providers and an app-level error boundary.
-- A typed API client with timeouts, abort support and typed errors.
-- Validated environment configuration (`VITE_*` variables).
-- Accessible UI primitives and patterns, built to WAI-ARIA practice.
-- Forms with React Hook Form and Zod.
-- Tests with Vitest, Testing Library and Playwright.
-- A production Docker image served by nginx, with Compose.
-
-For what was prepared in advance, what is partial and the known limitations, read [PREPARATION_NOTES.md](PREPARATION_NOTES.md).
+The app has no backend of its own. It calls the Phiro mock backend (`phiro-mock-backend`) directly from the browser at `VITE_API_BASE_URL`. The only persistent state is the list of tracked jobs, kept in the browser's `localStorage` under `phiro.trackedJobs`.
 
 ## Tech stack
 
-| Technology                 | Why it is here                                                               |
-| -------------------------- | ---------------------------------------------------------------------------- |
-| React 19                   | The UI library.                                                              |
-| TypeScript 6 (strict)      | Compile-time types with `strict` set explicitly.                             |
-| Vite 8                     | Fast dev server and the production build.                                    |
-| React Router               | Client-side routes, with a route error element.                              |
-| Tailwind CSS v4            | Utility styling, with theme tokens in the `@theme` block of `src/index.css`. |
-| Lucide React               | Icon set.                                                                    |
-| TanStack Query             | Server-state caching for the API layer.                                      |
-| React Hook Form and Zod    | Form state and runtime schema validation, bridged by `@hookform/resolvers`.  |
-| Vitest and Testing Library | Unit and component tests in jsdom.                                           |
-| Playwright                 | End-to-end tests in Chromium against the production build.                   |
-| ESLint and Prettier        | Linting, including the jsx-a11y rules, and formatting.                       |
-| Docker and Compose         | Multi-stage image served by nginx with an SPA fallback.                      |
+- Vite 8, React 19, TypeScript 6 in strict mode
+- Tailwind CSS v4 with theme tokens in `src/index.css`
+- React Router and TanStack Query
+- Zod for validation of every API response, the SSE stream, route parameters, query parameters and stored data
+- Vitest and Testing Library (unit and integration tests), Playwright (end-to-end tests)
+- ESLint (with `jsx-a11y`), Prettier, Docker (nginx image and Compose)
 
 ## Folder structure
 
-The source is a flat `src/` folder. This is a deliberate choice for a simple monolith (see `.claude/README.md`, decision D13).
-
+```text
+src/
+  main.tsx, App.tsx        entry point and root component
+  api/                     typed HTTP client, URL building, errors, query client, catalog and job calls
+  components/              catalog/, product/ (360 viewer), jobs/, layout/, ErrorBoundary/, shortcuts/
+  components/ui/           shared primitives (Button, Spinner, Badge, Modal, Toast, SearchInput, ...)
+  config/                  environment variables, validated at startup
+  hooks/                   shared hooks (debounce, hotkeys, local storage, virtual rows)
+  lib/                     pure helpers (formatting, virtual range, class names, assertNever)
+  pages/                   the three pages
+  routes/, providers/      router configuration and app-wide providers
+  test/                    Vitest setup and shared test helpers
+  types/                   domain types and their Zod schemas
+e2e/                       Playwright specs and the mock backend used by them
+docs/                      usage documentation, index in docs/README.md
+scripts/                   documentation check and Docker smoke test
+docker/                    nginx configuration for the production image
 ```
-.
-├── src/
-│   ├── main.tsx              # mounts <Root /> in StrictMode
-│   ├── Root.tsx              # environment check, then the app-level error boundary
-│   ├── App.tsx               # AppProviders around RouterProvider
-│   ├── index.css            # Tailwind v4 theme tokens (@theme block)
-│   ├── api/                  # fetch client, URL building, errors, QueryClient
-│   ├── config/               # env.ts: Zod-validated VITE_* environment
-│   ├── components/
-│   │   ├── ui/<Name>/        # one folder per reusable component, with index.ts
-│   │   ├── layout/           # AppLayout, MainNav, MobileNav, SkipLink, RouteFocusManager
-│   │   ├── ErrorBoundary/    # section error boundary
-│   │   ├── LazySection/      # lazy-loaded section with retry
-│   │   └── shortcuts/        # shortcuts provider and help dialog
-│   ├── hooks/                # reusable hooks, each with a test file
-│   ├── lib/                  # cn, assertNever, and format/, file/, data/, hotkeys/
-│   ├── pages/                # CatalogPage, ProductDetailPage, JobsPage, NotFoundPage
-│   ├── providers/            # AppProviders
-│   ├── routes/               # paths.ts, navItems.ts, routes.tsx, router.tsx
-│   ├── test/                 # Vitest setup and the test render helper
-│   └── types/                # shared UI types
-├── e2e/                      # Playwright specs
-├── docs/                     # usage documentation (index: docs/README.md)
-├── public/                   # static files (favicon.svg)
-├── docker/                   # nginx.conf
-├── scripts/                  # docker-smoke.sh, check-docs.sh
-├── Dockerfile
-├── docker-compose.yml
-└── .env.example
-```
-
-The `@/` import alias points at `src/`, so `import { Button } from '@/components/ui/Button'` works from any file.
 
 ## Getting started
 
-Requirements:
+You need Node 24 (pinned in `.nvmrc`), pnpm, and Docker (for the backend and the optional image). The frontend needs a running backend to show any data.
 
-- Node 24. The version is pinned in `.nvmrc`. Use `nvm use` or install that version.
-- pnpm 11, pinned by the `packageManager` field. Run `corepack enable` once and pnpm is available.
+### 1. Start the backend
 
-```sh
-corepack enable
-pnpm install
-pnpm dev
-```
+1. Clone the backend. It uses the SHA-256 object format, so it needs git 2.42 or newer:
 
-`pnpm dev` starts Vite on `http://localhost:5173`. Routes survive a browser refresh in dev, in `pnpm preview`, and in the Docker image.
+   ```sh
+   git clone https://github.com/Phiro-An/phiro-mock-backend.git
+   cd phiro-mock-backend
+   ```
 
-To run the end-to-end tests for the first time, install the Chromium browser once:
+2. Download the image ZIP from the Google Drive folder linked in the task specification, and extract it inside the backend folder so that `./assets/manifest.json` exists.
+3. Start the backend:
 
-```sh
-pnpm exec playwright install chromium
-```
+   ```sh
+   docker compose up --build -d
+   ```
+
+4. Check that it is ready. The response must be `{"status":"ok","assets_loaded":10000}`:
+
+   ```sh
+   curl http://localhost:8000/health
+   ```
+
+The backend listens on port 8000. If you change it with `API_PORT`, set `VITE_API_BASE_URL` in this repo to match. To stop the backend, use the last step of the Testing section below.
+
+### 2. Run the frontend
+
+1. Clone this repo, then install the dependencies:
+
+   ```sh
+   pnpm install
+   ```
+
+2. Optional: copy `.env.example` to `.env.local` and change the values (see Configuration).
+3. Start the Vite dev server:
+
+   ```sh
+   pnpm dev
+   ```
+
+4. Open `http://localhost:5173`. The catalog is at `/`, a product at `/products/ast_00001`, and the job status page at `/jobs`.
 
 ## Scripts
 
-| Script               | What it does                                                                      |
-| -------------------- | --------------------------------------------------------------------------------- |
-| `pnpm dev`           | Start the Vite dev server (long-running).                                         |
-| `pnpm build`         | Typecheck with `tsc -b`, then build the production bundle.                        |
-| `pnpm typecheck`     | Typecheck only.                                                                   |
-| `pnpm lint`          | Run ESLint over the repo.                                                         |
-| `pnpm format`        | Format the repo with Prettier (writes files).                                     |
-| `pnpm format:check`  | Check formatting without writing files.                                           |
-| `pnpm test`          | Run Vitest in watch mode (long-running).                                          |
-| `pnpm test:run`      | Run Vitest once, in jsdom, with shuffled order.                                   |
-| `pnpm test:coverage` | Run Vitest once with V8 coverage.                                                 |
-| `pnpm test:e2e`      | Run Playwright in Chromium against the production build.                          |
-| `pnpm preview`       | Serve the production build (long-running).                                        |
-| `pnpm docker:build`  | Build the Docker image.                                                           |
-| `pnpm docker:up`     | Build if needed and start the stack detached on `APP_PORT` (default 8080).        |
-| `pnpm docker:down`   | Stop and remove the stack.                                                        |
-| `pnpm docker:smoke`  | Start the stack, check the SPA routes and cache headers, and always tear it down. |
+| Script         | What it does                                                         |
+| -------------- | -------------------------------------------------------------------- |
+| `pnpm dev`     | Vite dev server with hot reload (port 5173).                         |
+| `pnpm build`   | Typecheck (`tsc -b`) and the production build into `dist/`.          |
+| `pnpm preview` | Serves the production build (port 4173). Stop it before running e2e. |
 
-Before you commit, run the fast gate:
-
-```sh
-pnpm lint && pnpm format:check && pnpm build && pnpm test:run
-```
+The check, test and Docker scripts are listed in the Testing and Docker sections.
 
 ## Testing
 
-- **Unit and component tests** use Vitest with jsdom and Testing Library. Most tests sit beside the code they cover (`Name.test.tsx`). `pnpm test:run` runs them once in shuffled order, so tests must not depend on each other. Time and randomness are faked or injected.
-- **Coverage** comes from `pnpm test:coverage`, which reports V8 branch coverage.
-- **End-to-end tests** live in `e2e/`. Playwright runs them in Chromium against the production build. Its `webServer` runs `pnpm build` and then `pnpm preview` on port 4173. Set `E2E_PORT` to use another port. Outside CI, an existing server on that port is reused. Every spec fails on a console error or an uncaught page error.
-- **Lint** includes the jsx-a11y recommended rules. ESLint also caps every source file at 150 lines.
+Every command below runs from the repo root, in this order, from a fresh clone. No test calls a live backend, so the unit and e2e tests pass whether or not the backend is running.
+
+1. Install the dependencies and the Chromium browser used by Playwright:
+
+   ```sh
+   pnpm install
+   pnpm exec playwright install chromium
+   ```
+
+2. Run the static checks:
+
+   ```sh
+   pnpm typecheck
+   pnpm lint
+   pnpm format:check
+   ```
+
+3. Run the unit and integration tests once (Vitest with jsdom, shuffled order), then with coverage:
+
+   ```sh
+   pnpm test:run
+   pnpm test:coverage
+   ```
+
+4. Run the end-to-end tests:
+
+   ```sh
+   pnpm test:e2e
+   ```
+
+   The e2e suite builds the app against `http://api.e2e.test` and answers every backend call with a mock (`e2e/support/mockBackend.ts`). It needs no live server. It starts its own `vite preview` on port 4173. If a preview is already running on that port, Playwright reuses it, and that preview may point at the live backend. Stop it first, or set another port with `E2E_PORT=4174 pnpm test:e2e`.
+
+5. Build and smoke-test the Docker image. This needs the Docker daemon running:
+
+   ```sh
+   pnpm docker:up
+   pnpm docker:down
+   ```
+
+6. Stop everything. Stop the dev server or preview if one is still running (Ctrl+C), then stop the backend from its folder:
+
+   ```sh
+   docker compose down
+   ```
 
 ## Docker
 
-The image has two stages. A Node 24 stage builds the Vite output, and a minimal nginx stage serves it. nginx falls back to `index.html` for unknown paths, so a deep link such as `/jobs` loads on a direct visit or a refresh.
+The Dockerfile builds the app and serves it with nginx, with an SPA fallback so every route returns `index.html`. The image listens on port 80 inside the container, and Compose publishes it on `http://localhost:${APP_PORT:-8080}`.
 
-All commands run from the repo root and need a running Docker daemon.
+- `pnpm docker:build` builds the image.
+- `pnpm docker:up` builds and starts it detached. `pnpm docker:down` stops it.
+- `pnpm docker:smoke` starts the stack, checks the three routes, the SPA fallback, the cache headers, the page title and the API base URL baked into the bundle, then always tears the stack down.
 
-```sh
-pnpm docker:build        # build the image
-pnpm docker:up           # start detached on http://localhost:8080
-pnpm docker:down         # stop and remove
-pnpm docker:smoke        # start, run the smoke checks, always tear down
-APP_PORT=9090 pnpm docker:up   # use another host port
-```
-
-`VITE_*` values are read at build time and baked into the bundle. Changing one means rebuilding the image. See [docs/docker.md](docs/docker.md) for details.
-
-## Using the kit
-
-### Components, hooks and utilities
-
-- Reusable components live in `src/components/ui/<Name>/`. Import from the folder's `index.ts`, for example `import { Modal } from '@/components/ui/Modal'`.
-- Hooks live in `src/hooks/`. Utilities live in `src/lib/`.
-- Each doc below has usage examples and the props or options of the API:
-  - [Primitives](docs/components/primitives.md), [layout and page states](docs/components/layout.md), [form controls](docs/components/forms.md), [overlays](docs/components/overlays.md), [navigation](docs/components/navigation.md).
-  - [Data table](docs/components/data-table.md), [media](docs/components/media.md), [image viewer](docs/components/image-viewer.md), [virtual list](docs/components/virtual-list.md), [drag and drop](docs/components/drag-drop.md), [upload](docs/components/upload.md).
-  - [Hooks](docs/hooks.md), [utilities](docs/utilities.md), [forms](docs/forms.md), [keyboard shortcuts](docs/shortcuts.md).
-  - [API layer](docs/api.md), [app structure](docs/app-structure.md), [lazy loading](docs/lazy-loading.md), [accessibility](docs/accessibility.md), [Docker](docs/docker.md).
-- The full index is in [docs/README.md](docs/README.md).
-
-### Adding a page
-
-1. Add an entry to `paths` in `src/routes/paths.ts`, and a child route in `src/routes/routes.tsx`.
-2. Add the page component under `src/pages/`, with a test beside it.
-3. Run the fast gate, then `pnpm test:e2e`.
+The browser calls the backend at the baked `VITE_API_BASE_URL`, which defaults to `http://localhost:8000`. The backend must therefore be running on the host when you use the container. `VITE_*` values are fixed at build time: to change them, set them and rebuild. See `docs/docker.md`.
 
 ## Configuration
 
-Copy `.env.example` to `.env.local` to override the defaults. `.env*` files are git-ignored, except `.env.example`.
+Only `VITE_*` variables reach the browser bundle. Every value is public, so never put a secret in one.
 
-| Variable              | Default                   | Meaning                                                             |
-| --------------------- | ------------------------- | ------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`   | `http://localhost:8000`   | Absolute `http(s)` URL, or a same-origin path that starts with `/`. |
-| `VITE_API_TIMEOUT_MS` | `10000`                   | Positive whole number of milliseconds before a request times out.   |
-| `VITE_APP_NAME`       | `Phiro Furniture Catalog` | Shown in the header and the document title.                         |
+| Variable              | Default                   | Meaning                                           |
+| --------------------- | ------------------------- | ------------------------------------------------- |
+| `VITE_API_BASE_URL`   | `http://localhost:8000`   | Backend base URL, absolute or a same-origin path. |
+| `VITE_API_TIMEOUT_MS` | `10000`                   | Request timeout in milliseconds.                  |
+| `VITE_APP_NAME`       | `Phiro Furniture Catalog` | App name in the header and the document title.    |
 
-Rules:
+Other settings: `E2E_PORT` (the e2e preview port, default 4173), `APP_PORT` (the Docker host port, default 8080) and `API_PORT` (the backend host port, set in the backend repo).
 
-- Only `VITE_*` variables reach the browser bundle, and every one of them is public. Never put a secret in a `VITE_*` value.
-- `src/config/env.ts` validates these values at start-up. An invalid value shows a configuration error page that names each bad variable, instead of a broken app.
-- Values are read at build time. Restart `pnpm dev` after a change. For Docker, rebuild the image.
+## Pages and features
 
-To call a real API, set `VITE_API_BASE_URL` to its URL. A cross-origin API must allow the app's origin through CORS. `src/api/` holds the client, the URL builder and the error types. Add your service's calls there as functions or hooks, and keep components away from the raw client. See [docs/api.md](docs/api.md).
+- **Catalog (`/`).** Products newest first in a responsive grid, loaded in pages with infinite scroll. Search by name in `?q=` (debounced, with an empty-result state). Each card opens its product, and Back returns to the same scroll position.
+- **Product (`/products/:productId`).** The product name, project and status when the catalog has already loaded them, otherwise the id. The 360-degree viewer shows 36 frames, rotated by drag, keyboard, slider or buttons; pinch, the plus and minus buttons, Ctrl+wheel or the keyboard zoom it, and drag pans while zoomed. "Create 360° Product View" starts a backend job, and a link opens its status.
+- **Jobs (`/jobs`).** Every tracked job with its status (Queued, In progress, Completed, Cancelled, Failed) and a live progress bar. Queued or running jobs can be cancelled. Finished jobs stay listed, even after the server purges them.
 
-## Documentation
-
-- [docs/README.md](docs/README.md): index of all usage docs.
-- [PREPARATION_NOTES.md](PREPARATION_NOTES.md): what was prepared, dependencies, limitations and verification results.
-- [CLAUDE.md](CLAUDE.md): project rules and commands for AI coding tools.
+Known limits (catalog filters, the per-browser job list and the size of the frame sets) are listed in `PREPARATION_NOTES.md`. More detail is in `docs/README.md`.

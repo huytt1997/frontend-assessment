@@ -4,22 +4,22 @@ How the app is wired together: routes, the shared layout, providers, error handl
 
 ## Folder map
 
-| Path                            | Holds                                                                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/main.tsx`                  | Mounts `<Root />` in `StrictMode`.                                                                                                   |
-| `src/Root.tsx`                  | Checks the environment, then renders the app inside an app-level error boundary.                                                     |
-| `src/App.tsx`                   | `AppProviders` around `RouterProvider`.                                                                                              |
-| `src/providers/`                | `AppProviders`: the TanStack Query client, the toast provider and the shortcuts provider.                                            |
-| `src/routes/`                   | `paths.ts` (URLs), `navItems.ts` (nav links), `routes.tsx` (route table), `router.tsx` (browser router).                             |
-| `src/components/layout/`        | `AppLayout` (skip link, header, `MainNav`, `MobileNav`, `RouteFocusManager`, `<main>`, footer).                                      |
-| `src/api/`                      | The fetch client, URL building, typed errors, and the QueryClient factory. See [api.md](api.md).                                     |
-| `src/config/`                   | `env.ts`: the Zod-validated `VITE_*` environment.                                                                                    |
-| `src/hooks/`                    | Reusable hooks, each with a test file beside it. See [hooks.md](hooks.md).                                                           |
-| `src/lib/`                      | Shared utilities: `cn`, `assertNever`, and the `format/`, `file/`, `data/` and `hotkeys/` folders. See [utilities.md](utilities.md). |
-| `src/test/`                     | The Vitest setup and the test render helper.                                                                                         |
-| `src/components/ErrorBoundary/` | The section error boundary and `describeError`, which logs only names and messages.                                                  |
-| `src/pages/`                    | The three Phiro pages (`CatalogPage`, `ProductDetailPage`, `JobsPage`) plus `NotFoundPage`, `RouteErrorPage` and `ConfigErrorPage`.  |
-| `e2e/`                          | Playwright specs and the console-error helper.                                                                                       |
+| Path                            | Holds                                                                                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.tsx`                  | Mounts `<Root />` in `StrictMode`.                                                                                                  |
+| `src/Root.tsx`                  | Checks the environment, then renders the app inside an app-level error boundary.                                                    |
+| `src/App.tsx`                   | `AppProviders` around `RouterProvider`.                                                                                             |
+| `src/providers/`                | `AppProviders`: the TanStack Query client, the toast provider and the shortcuts provider.                                           |
+| `src/routes/`                   | `paths.ts` (URLs), `navItems.ts` (nav links), `routes.tsx` (route table), `router.tsx` (browser router).                            |
+| `src/components/layout/`        | `AppLayout` (skip link, header, `MainNav`, `MobileNav`, `RouteFocusManager`, `<main>`, footer).                                     |
+| `src/api/`                      | The fetch client, URL building, typed errors, and the QueryClient factory. See [api.md](api.md).                                    |
+| `src/config/`                   | `env.ts`: the Zod-validated `VITE_*` environment.                                                                                   |
+| `src/hooks/`                    | Reusable hooks, each with a test file beside it. See [hooks.md](hooks.md).                                                          |
+| `src/lib/`                      | Shared utilities: `cn`, `assertNever`, and the `format/`, `data/` and `hotkeys/` folders. See [utilities.md](utilities.md).         |
+| `src/test/`                     | The Vitest setup and the test render helper.                                                                                        |
+| `src/components/ErrorBoundary/` | The section error boundary and `describeError`, which logs only names and messages.                                                 |
+| `src/pages/`                    | The three Phiro pages (`CatalogPage`, `ProductDetailPage`, `JobsPage`) plus `NotFoundPage`, `RouteErrorPage` and `ConfigErrorPage`. |
+| `e2e/`                          | Playwright specs and the console-error helper.                                                                                      |
 
 Imports use the `@/` alias, which points at `src/`.
 

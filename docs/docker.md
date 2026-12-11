@@ -54,7 +54,9 @@ The image has a `HEALTHCHECK` that requests `/` every 10 seconds. Check it with 
 3. Checks that `/`, `/products/ast_00001`, `/jobs` and `/does-not-exist` each return HTTP 200 with the SPA shell (`<div id="root">`).
 4. Checks that `/` sends `Cache-Control: no-cache`.
 5. Checks that the first `/assets/*.js` bundle referenced by `index.html` returns `Cache-Control` containing `immutable`.
-6. Waits for the container health to report `healthy`.
+6. Checks that the served `<title>` is `Phiro Furniture Catalog`.
+7. Checks that the main module bundle (the `<script type="module">` in `index.html`) contains the default API base `http://localhost:8000`, which proves the build-time value was baked in.
+8. Waits for the container health to report `healthy`.
 
 A cleanup trap runs `docker compose down --remove-orphans` on every exit, including failures. If the stack does not come up, the script prints the last 50 log lines.
 

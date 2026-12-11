@@ -5,6 +5,7 @@ import {
   installMockBackend,
   type MockBackend,
 } from './support/mockBackend'
+import { installFrameMock } from './support/mockFrames'
 
 // Served by `pnpm preview` (see playwright.config.ts); the e2e suite runs against the production build.
 test.describe('navigation', () => {
@@ -14,6 +15,9 @@ test.describe('navigation', () => {
   test.beforeEach(async ({ page }) => {
     consoleErrors = collectConsoleErrors(page)
     mock = await installMockBackend(page)
+    // The product detail page fetches /api/products/<id>/frames; ast_00001 needs the frame
+    // fixture to load instead of the backend's catch-all 404.
+    await installFrameMock(page)
   })
 
   test.afterEach(() => {

@@ -113,7 +113,7 @@ Each overlap has one home that holds the full text. Other files cross-reference 
 - D14 (architect's call, 01-foundation, updates D6): the design tokens are the Tailwind v4 `@theme static` block in `src/index.css`, not the former `:root` custom properties. `static` keeps every token emitted as a CSS variable even when no utility uses it yet. Raw colors appear only inside that block.
 - D15 (architect's call, 01-foundation): the `@/` alias maps to `src/` in both Vite and `tsconfig.app.json` `paths`. Imports use `@/...` paths. The alias is a path mapping only.
 - D16 (architect's call, 22-docs-final): the user-facing docs are `README.md` and `PREPARATION_NOTES.md` at the root, plus the usage docs in `docs/` with an index in `docs/README.md`. `scripts/check-docs.sh` is the structural check for them. It is a shell script, not a rule file, and it fails on a missing heading, a broken relative link, an undocumented component folder, or a dependency not named in PREPARATION_NOTES.
-- D17 (architect's call, 22-docs-final): the `>500 kB` main-chunk warning is kept visible, not silenced by raising `build.chunkSizeWarningLimit`. The main chunk is 528.18 kB. Making page routes lazy would fix it, but needs `RouteFocusManager` to wait for the new page heading first. Recorded in `docs/lazy-loading.md`.
+- D17 (architect's call, 22-docs-final): the `>500 kB` main-chunk warning is kept visible, not silenced by raising `build.chunkSizeWarningLimit`. The main chunk is 512.65 kB (gzip 158.68 kB) after the plan 07 prune; the pruned modules were never in the main chunk, so the size is unchanged by the prune. Making page routes lazy would fix it, but needs `RouteFocusManager` to wait for the new page heading first. The lazy-loading note was removed with `LazySection` in plan 07.
 
 ## Conflicts
 
@@ -156,7 +156,7 @@ Status check at 22-docs-final: V1, V2, V3 and V5 were each verified against the 
 
 These are reviewed exceptions to a rule, each with its reason. They are recorded here, not silently allowed (engineering-best-practices §2 and error-handling §2).
 
-- **`jsx-a11y/no-noninteractive-tabindex` suppressed in two places.** `DataTable.tsx` and `VirtualList.tsx` each carry one `eslint-disable-next-line` on a keyboard-scrollable region (`tabIndex={0}` on a scroll container). The rule does not model a scrollable region, and WCAG 2.1.1 requires the region to be keyboard reachable. The exception is scoped to that one line and explained in `docs/components/data-table.md` and `docs/components/virtual-list.md`. Rule: accessibility §1. Cost if wrong: a reviewer may find a new region with the same pattern; the keyboard path is covered by the e2e suite.
+- **Resolved in plan 07: `jsx-a11y/no-noninteractive-tabindex` suppression.** `DataTable.tsx` and `VirtualList.tsx`, which carried the two `eslint-disable-next-line` comments, were deleted with the unused starter-kit modules. No `eslint-disable` comment remains in `src/`, `e2e/` or `scripts/`.
 
 ## Verification
 

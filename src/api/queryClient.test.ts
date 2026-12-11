@@ -18,7 +18,7 @@ function apiError(
   status?: number,
   retryAfterMs?: number,
 ) {
-  return new ApiError(kind, '/mock-api/users', 'failed', {
+  return new ApiError(kind, '/api/users', 'failed', {
     status,
     retryAfterMs,
   })

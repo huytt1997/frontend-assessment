@@ -17,7 +17,7 @@ Source: foundational rules, architecture-structure §1–§5, rewritten as direc
 ## Component Folder Entry Points [architecture-structure §2]
 
 - Rule: A component folder that has an `index.ts` entry point exports its public surface there with named exports.
-- Applies: Folders under `src/components/ui/`, plus `ErrorBoundary`, `LazySection` and `shortcuts` under `src/components/`. `src/components/layout/`, `src/components/catalog/`, `src/components/product/`, `src/components/jobs/`, `src/hooks/` and `src/lib/` files are imported directly (D-09: the feature folders have no `index.ts`). Active in this repo.
+- Applies: Folders under `src/components/ui/`, plus `ErrorBoundary` and `shortcuts` under `src/components/`. `src/components/layout/`, `src/components/catalog/`, `src/components/product/`, `src/components/jobs/`, `src/hooks/` and `src/lib/` files are imported directly (D-09: the feature folders have no `index.ts`). Active in this repo. `LazySection` was removed as unreachable dead code in plan 07 (D17 in `.claude/README.md`).
 - Do:
   - Export from `index.ts` only what code outside the folder needs.
   - Cite contract-compatibility §2 when changing a folder's exported surface.
