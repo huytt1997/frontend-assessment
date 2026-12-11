@@ -30,12 +30,33 @@ Source: `src/pages/ProductDetailPage.tsx` and `src/components/product/`.
 ## Interactions
 
 - Drag: a horizontal drag of 8 px moves one frame. Dragging left advances the angle.
-  Vertical movement does not rotate, and the stage uses `touch-pan-y`, so vertical swipes
-  still scroll the page.
+  Vertical movement does not rotate.
 - Buttons `Rotate left` and `Rotate right` wrap from 0° to 350° and back.
 - The slider (`Rotation angle`) takes the keyboard arrows and reaches every frame.
 - The readout `NNN°` and the tick rail show the real `angle` of each frame. The active tick
   is in the primary colour.
+- Zoom: 100% to 400%. The buttons `Zoom in`, `Zoom out` and `Reset zoom` sit under the rotation
+  row. The level is read out as `Zoom NNN%` in a polite live region. Zoom out is disabled at
+  100% and zoom in at 400%; rotation keeps the zoom level.
+
+## Gestures
+
+The stage is the canvas. Zoom and pan are a CSS transform on it, clamped so the image always
+covers the stage. Browser pinch-zoom and page scrolling are never blocked outside the stage.
+
+| Input on the stage                     | At 100%                   | Zoomed                    |
+| -------------------------------------- | ------------------------- | ------------------------- |
+| One-pointer horizontal drag            | Rotates (8 px per frame)  | Pans                      |
+| One-pointer vertical swipe             | Scrolls the page          | Pans                      |
+| Two-pointer pinch                      | Zooms around the midpoint | Zooms around the midpoint |
+| Ctrl+wheel (or trackpad pinch)         | Zooms around the pointer  | Zooms around the pointer  |
+| Plain wheel                            | Scrolls the page          | Scrolls the page          |
+| `+` or `=` / `-` / `0` (stage focused) | Zoom in / out / reset     | Zoom in / out / reset     |
+| Arrow left or right                    | Rotates one frame         | Pans 40 px                |
+| Arrow up or down                       | Scrolls the page          | Pans 40 px                |
+
+The stage uses `touch-pan-y` at 100% and `touch-none` when zoomed (`touch-action`). Pinch
+starting outside the stage is left to the browser, so page pinch-zoom works everywhere.
 
 ## States
 
@@ -54,8 +75,9 @@ header, the back link and the `Product actions` aside on screen.
 
 - `src/api/product/`: frames fetch, query hook, cache lookup and query keys.
 - `src/types/product.ts`: the frames wire schema and the `ProductFrame` type.
-- `src/components/product/`: `SpinViewer` and its stage, controls, load status, pointer hook,
-  the pure rotation math (`spinMath.ts`) and the preloader hook.
+- `src/components/product/`: `SpinViewer` and its stage, controls, zoom controls, load status,
+  the pointer hook (`useSpinPointer.ts`), the gesture hook (`useSpinGestures.ts`), the pure
+  rotation math (`spinMath.ts`), the pure zoom and pan math (`zoomPan.ts`) and the preloader hook.
 - `src/lib/preloadImage.ts`: loads and decodes one image, and keeps the loaded element for drawing.
-- `e2e/product.spec.ts`: end-to-end coverage, run against the mock backend in
-  `e2e/support/mockFrames.ts` and `e2e/support/touch.ts`.
+- `e2e/product.spec.ts` and `e2e/viewer-zoom.spec.ts`: end-to-end coverage, run against the mock
+  backend in `e2e/support/mockFrames.ts`. Touch gestures are sent with `e2e/support/touch.ts`.

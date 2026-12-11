@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { retainFrames } from '@/lib/preloadImage'
 import type { ProductFrame } from '@/types/product'
 import { SpinControls } from './SpinControls'
 import { SpinLoadStatus } from './SpinLoadStatus'
 import { SpinStage } from './SpinStage'
+import { SpinZoomControls } from './SpinZoomControls'
 import {
   FRAME_RETENTION_WINDOW,
   frameWindow,
@@ -11,7 +12,15 @@ import {
   wrapFrameIndex,
 } from './spinMath'
 import { useFramePreloader } from './useFramePreloader'
-import { useSpinPointer } from './useSpinPointer'
+import { useSpinGestures } from './useSpinGestures'
+import {
+  CENTRE,
+  ZOOM_IDENTITY,
+  ZOOM_STEP,
+  readStageBox,
+  zoomAround,
+  type ZoomState,
+} from './zoomPan'
 
 export type SpinViewerProps = {
   // Callers pass at least one frame. The product page shows its empty state for none.
@@ -30,6 +39,8 @@ export function SpinViewer({
   loadFrame,
 }: SpinViewerProps) {
   const [position, setPosition] = useState(0)
+  const [zoom, setZoom] = useState<ZoomState>(ZOOM_IDENTITY)
+  const stageRef = useRef<HTMLDivElement>(null)
   const count = frames.length
   const index = wrapFrameIndex(position, count)
   const urls = useMemo(() => frames.map((frame) => frame.url), [frames])
@@ -48,20 +59,43 @@ export function SpinViewer({
   const shown = nearestLoadedFrame(index, preloader.states)
   const shownUrl = shown === null ? '' : (frames[shown]?.url ?? '')
   const angle = frames[index]?.angle ?? 0
-  const pointer = useSpinPointer({
+  const gestures = useSpinGestures({
+    stageRef,
     index,
     count,
     onIndexChange: setPosition,
+    zoom,
+    onZoomChange: setZoom,
   })
+
+  // Zoom buttons scale about the stage centre, like the keys.
+  const zoomBy = (factor: number) => {
+    const box = readStageBox(stageRef.current)
+    setZoom(zoomAround(zoom, factor, CENTRE, box))
+  }
 
   return (
     <div className="flex flex-col gap-4">
       <SpinStage
-        {...pointer}
+        {...gestures}
+        stageRef={stageRef}
         src={shownUrl}
         alt={`${productName}, viewed at ${angle}°`}
+        zoom={zoom}
       />
       <SpinControls frames={frames} index={index} onIndexChange={setPosition} />
+      <SpinZoomControls
+        zoom={zoom}
+        onZoomIn={() => {
+          zoomBy(ZOOM_STEP)
+        }}
+        onZoomOut={() => {
+          zoomBy(1 / ZOOM_STEP)
+        }}
+        onReset={() => {
+          setZoom(ZOOM_IDENTITY)
+        }}
+      />
       <SpinLoadStatus
         total={count}
         loaded={preloader.loadedCount}
